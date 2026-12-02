@@ -1,0 +1,62 @@
+name: finora
+
+services:
+  app:
+    container_name: finora-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8085:8000"
+    environment:
+      APP_NAME: FINORA
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: ${APP_KEY:?Set APP_KEY in .env.docker}
+      APP_URL: http://localhost:8085
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: ${FINORA_DB_DATABASE:-finora}
+      DB_USERNAME: ${FINORA_DB_USERNAME:-finora}
+      DB_PASSWORD: ${FINORA_DB_PASSWORD:?Set FINORA_DB_PASSWORD in .env.docker}
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - finora-network
+
+  db:
+    image: mysql:8.4
+    container_name: finora-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${FINORA_DB_DATABASE:-finora}
+      MYSQL_USER: ${FINORA_DB_USERNAME:-finora}
+      MYSQL_PASSWORD: ${FINORA_DB_PASSWORD:?Set FINORA_DB_PASSWORD in .env.docker}
+      MYSQL_ROOT_PASSWORD: ${FINORA_DB_ROOT_PASSWORD:?Set FINORA_DB_ROOT_PASSWORD in .env.docker}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - finora-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - finora-network
+
+networks:
+  finora-network:
+    name: finora-network
+    driver: bridge
+
+volumes:
+  finora-db-data:
+    name: finora-db-data
