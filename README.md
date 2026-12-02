@@ -1,66 +1,142 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FINORA 💰
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Smart Personal Savings Management Application**
 
-## About Laravel
+FINORA adalah aplikasi pengelolaan tabungan pribadi berbasis web yang dirancang untuk membantu pengguna mengatur target tabungan, mencatat uang masuk dan keluar, serta memantau perkembangan keuangan dengan mudah.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ✨ Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Dashboard** — Ringkasan saldo, pemasukan, pengeluaran, dan target tabungan.
+- **Target Tabungan** — Membuat dan mengelola beberapa target tabungan.
+- **Setoran** — Mencatat uang yang dimasukkan ke tabungan.
+- **Penarikan** — Mencatat uang yang dikeluarkan beserta kategori dan alasannya.
+- **Riwayat Transaksi** — Melihat seluruh aktivitas keuangan.
+- **Laporan Keuangan** — Memantau perkembangan tabungan dan transaksi.
+- **Manajemen Profil** — Mengelola informasi akun pengguna.
+- **Responsive UI** — Dirancang untuk desktop, tablet, dan perangkat mobile.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🛠️ Teknologi
 
-## Learning Laravel
+| Teknologi | Kegunaan |
+|---|---|
+| Laravel 12 | Backend framework |
+| PHP 8.5 | Backend programming language |
+| MySQL | Database |
+| Blade | Template engine |
+| Tailwind CSS | Styling |
+| Alpine.js | Interaksi UI |
+| Vite | Frontend build tool |
+| Laravel Breeze | Authentication |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 🚀 Instalasi
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 1. Clone Repository
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone https://github.com/tediaditya508-jpg/FINORA.git
+```
 
-## Laravel Sponsors
+### 2. Masuk ke Folder
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+cd FINORA
+```
 
-### Premium Partners
+### 3. Install Dependencies
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```bash
+composer install
+npm install
+```
 
-## Contributing
+### 4. Konfigurasi Environment
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+cp .env.example .env
+```
 
-## Code of Conduct
+Atur konfigurasi database MySQL di file `.env`:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=finora
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Security Vulnerabilities
+### 5. Generate Application Key
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan key:generate
+```
 
-## License
+### 6. Jalankan Migration
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Pastikan database `finora` sudah dibuat terlebih dahulu.
+
+```bash
+php artisan migrate
+```
+
+### 7. Build Frontend
+
+```bash
+npm run build
+```
+
+### 8. Jalankan Aplikasi
+
+```bash
+php artisan serve
+```
+
+Buka aplikasi melalui:
+
+http://127.0.0.1:8000
+
+## 📁 Project Structure
+
+```text
+FINORA/
+├── app/
+│   ├── Http/
+│   └── Models/
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── resources/
+│   ├── css/
+│   ├── js/
+│   └── views/
+├── routes/
+├── public/
+├── tests/
+├── .env.example
+└── README.md
+```
+
+## 🔐 Security
+
+- Authentication untuk pengguna.
+- Validasi data pada backend.
+- Pembatasan akses berdasarkan pemilik data.
+- Pengamanan transaksi keuangan.
+- File environment dan kredensial tidak boleh dipublikasikan.
+
+## 📌 Project Status
+
+**Development — In Progress**
+
+FINORA terus dikembangkan untuk menjadi aplikasi pengelolaan tabungan pribadi yang modern, aman, dan mudah digunakan.
+
+## 👨‍💻 Developer
+
+**Tedi Aditya**
+
+GitHub: [@tediaditya508-jpg](https://github.com/tediaditya508-jpg)
+
+---
+
+© 2026 FINORA. All Rights Reserved.
