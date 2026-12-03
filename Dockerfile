@@ -1,11 +1,12 @@
-
 # FINORA Docker image (independent from EKSPLORE)
 
 FROM php:8.5-cli AS php-base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        curl \
         git \
+        gosu \
         unzip \
         libzip-dev \
         libpng-dev \
@@ -59,15 +60,25 @@ COPY --from=vendor /var/www/html /var/www/html
 COPY --from=frontend /app/public/build /var/www/html/public/build
 
 RUN mkdir -p \
+        storage/app/public \
         storage/framework/cache \
         storage/framework/sessions \
         storage/framework/views \
         storage/logs \
         bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && rm -rf public/storage \
+    && php artisan storage:link \
+    && chown -R www-data:www-data storage bootstrap/cache public/storage
 
-USER www-data
+COPY docker/entrypoint.sh /usr/local/bin/finora-entrypoint
+
+RUN chmod +x /usr/local/bin/finora-entrypoint
 
 EXPOSE 8000
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
+    CMD curl -fsS http://127.0.0.1:8000/up > /dev/null || exit 1
+
+ENTRYPOINT ["finora-entrypoint"]
 
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

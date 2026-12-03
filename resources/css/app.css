@@ -124,7 +124,9 @@
 
 @layer utilities {
     .page-enter {
-        animation: page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        /* `backwards` keeps the intro state but releases the element after the
+           animation so the route transition can still dim it with opacity. */
+        animation: page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
 
     .animate-rise {
@@ -174,6 +176,51 @@
         background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
         animation: shimmer 1.4s infinite;
         content: '';
+    }
+}
+
+/* Collapsible application sidebar (desktop only). */
+.app-sidebar {
+    width: 18rem;
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1024px) {
+    .app-main {
+        padding-left: 18rem;
+        transition: padding-left 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.sidebar-collapsed .app-sidebar {
+        width: 5rem;
+    }
+
+    html.sidebar-collapsed .app-main {
+        padding-left: 5rem;
+    }
+
+    html.sidebar-collapsed .sidebar-label,
+    html.sidebar-collapsed .sidebar-brand-text,
+    html.sidebar-collapsed .sidebar-section-title,
+    html.sidebar-collapsed .sidebar-footer-details,
+    html.sidebar-collapsed .sidebar-collapse-text {
+        display: none !important;
+    }
+
+    html.sidebar-collapsed .nav-item {
+        justify-content: center;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    html.sidebar-collapsed .sidebar-footer-row {
+        flex-direction: column;
+    }
+
+    html.sidebar-collapsed .sidebar-footer-row form {
+        display: flex;
+        width: 100%;
+        justify-content: center;
     }
 }
 

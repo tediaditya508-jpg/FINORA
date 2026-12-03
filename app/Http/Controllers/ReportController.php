@@ -2,15 +2,92 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SavingsTransaction;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
     public function index(Request $request): View
+    {
+        return view('reports.index', $this->buildReport($request));
+    }
+
+    /**
+     * Download the selected report period as an Excel-compatible CSV file.
+     */
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $report = $this->buildReport($request);
+        $transactions = $report['periodTransactionsFull'];
+
+        $filename = 'laporan-finora-'.$report['start']->format('Ymd').'-'.$report['end']->format('Ymd').'.csv';
+
+        return response()->streamDownload(function () use ($report, $transactions) {
+            $handle = fopen('php://output', 'w');
+
+            // UTF-8 BOM so Excel detects Indonesian characters correctly.
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, [
+                'Tanggal',
+                'Waktu',
+                'Jenis',
+                'Target Tabungan',
+                'Kategori',
+                'Alasan',
+                'Metode',
+                'Nominal',
+                'Saldo Setelah',
+                'Catatan',
+            ]);
+
+            foreach ($transactions as $transaction) {
+                fputcsv($handle, [
+                    $transaction->transaction_date->format('Y-m-d'),
+                    $transaction->transaction_time ? substr((string) $transaction->transaction_time, 0, 5) : '',
+                    $transaction->type_label,
+                    $transaction->savingsGoal?->name ?? '-',
+                    $transaction->category_label,
+                    $transaction->reason ?? '',
+                    $transaction->method_label ?? '',
+                    (float) $transaction->amount,
+                    (float) $transaction->balance_after,
+                    $transaction->description ?? '',
+                ]);
+            }
+
+            fputcsv($handle, []);
+            fputcsv($handle, ['Total Setoran', '', '', '', '', '', '', (float) $report['totalDeposits']]);
+            fputcsv($handle, ['Total Penarikan', '', '', '', '', '', '', (float) $report['totalWithdrawals']]);
+            fputcsv($handle, ['Arus Bersih', '', '', '', '', '', '', (float) $report['netPeriod']]);
+            fputcsv($handle, ['Saldo Keseluruhan', '', '', '', '', '', '', (float) $report['overallBalance']]);
+            fputcsv($handle, ['Periode', $report['periodLabel']]);
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * Printable report that users can save as PDF from the browser dialog.
+     */
+    public function printReport(Request $request): View
+    {
+        return view('reports.print', $this->buildReport($request));
+    }
+
+    /**
+     * Shared report data for the HTML, CSV, and print/PDF outputs.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildReport(Request $request): array
     {
         /** @var User $user */
         $user = $request->user();
@@ -56,6 +133,15 @@ class ReportController extends Controller
             ->whereDate('transaction_date', '>=', $start->toDateString())
             ->whereDate('transaction_date', '<=', $end->toDateString())
             ->get(['type', 'amount', 'transaction_date', 'category']);
+
+        $periodTransactionsFull = $user->savingsTransactions()
+            ->with('savingsGoal:id,name')
+            ->whereDate('transaction_date', '>=', $start->toDateString())
+            ->whereDate('transaction_date', '<=', $end->toDateString())
+            ->orderBy('transaction_date')
+            ->orderBy('transaction_time')
+            ->orderBy('id')
+            ->get();
 
         $totalDeposits = (float) $periodTransactions->where('type', 'deposit')->sum('amount');
         $totalWithdrawals = (float) $periodTransactions->where('type', 'withdrawal')->sum('amount');
@@ -127,7 +213,7 @@ class ReportController extends Controller
             ->where('type', 'withdrawal')
             ->groupBy('category')
             ->map(fn ($transactions, $category) => [
-                'label' => \App\Models\SavingsTransaction::CATEGORIES[$category] ?? 'Kebutuhan lainnya',
+                'label' => SavingsTransaction::CATEGORIES[$category] ?? 'Kebutuhan lainnya',
                 'total' => (float) $transactions->sum('amount'),
             ])
             ->sortByDesc('total')
@@ -135,7 +221,7 @@ class ReportController extends Controller
 
         $periodLabel = $start->locale('id')->translatedFormat('d M Y').' – '.$end->locale('id')->translatedFormat('d M Y');
 
-        return view('reports.index', compact(
+        return compact(
             'period',
             'start',
             'end',
@@ -153,8 +239,9 @@ class ReportController extends Controller
             'minBalance',
             'goals',
             'periodTransactions',
+            'periodTransactionsFull',
             'categoryTotals',
-        ));
+        );
     }
 
     private function firstTransactionMonth(User $user): ?CarbonImmutable

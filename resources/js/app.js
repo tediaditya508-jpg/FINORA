@@ -55,6 +55,24 @@ Alpine.data('countUp', (target = 0, duration = 900, prefix = 'Rp ') => ({
     },
 }));
 
+Alpine.data('rupiahField', (initial = '') => ({
+    display: '',
+    raw: '',
+
+    init() {
+        const digits = String(initial ?? '').replace(/\D/g, '');
+        this.raw = digits;
+        this.display = digits ? Number(digits).toLocaleString('id-ID') : '';
+    },
+
+    onInput(event) {
+        const digits = event.target.value.replace(/\D/g, '');
+        this.raw = digits;
+        this.display = digits ? Number(digits).toLocaleString('id-ID') : '';
+        event.target.value = this.display;
+    },
+}));
+
 Alpine.data('dashboardLoader', () => ({
     ready: false,
     failSafe: null,
@@ -247,10 +265,44 @@ const markNavigation = () => {
     }
 };
 
+const initSidebarToggle = () => {
+    const root = document.documentElement;
+    const buttons = document.querySelectorAll('[data-sidebar-toggle]');
+
+    if (!buttons.length) {
+        return;
+    }
+
+    const sync = () => {
+        const collapsed = root.classList.contains('sidebar-collapsed');
+        buttons.forEach((button) => button.setAttribute('aria-pressed', collapsed ? 'true' : 'false'));
+    };
+
+    buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+            root.classList.toggle('sidebar-collapsed');
+
+            try {
+                window.localStorage.setItem(
+                    'finora.sidebar.collapsed',
+                    root.classList.contains('sidebar-collapsed') ? '1' : '0'
+                );
+            } catch (error) {
+                // Persisting the preference is optional.
+            }
+
+            sync();
+        });
+    });
+
+    sync();
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     pageProgress.init();
     finishPageProgress();
     splash.init();
+    initSidebarToggle();
 });
 
 window.addEventListener('pageshow', () => {

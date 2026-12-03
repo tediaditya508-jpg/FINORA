@@ -8,6 +8,18 @@
 
         <x-splash-boot />
 
+        <script>
+            (function () {
+                try {
+                    if (window.localStorage.getItem('finora.sidebar.collapsed') === '1') {
+                        document.documentElement.classList.add('sidebar-collapsed');
+                    }
+                } catch (error) {
+                    // localStorage can be unavailable in private browsing modes.
+                }
+            })();
+        </script>
+
         <title>{{ isset($title) ? $title.' · FINORA' : 'FINORA · Personal Savings' }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -16,16 +28,19 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-full bg-slate-50 font-sans">
+        <a
+            href="#main-content"
+            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-xl focus:bg-navy-950 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-card"
+        >
+            Lewati ke konten utama
+        </a>
+
         <x-app-splash />
         <x-route-loader />
 
         @php
-            $mobileInitials = \Illuminate\Support\Str::of(auth()->user()->name ?? 'FINORA')
-                ->explode(' ')
-                ->filter()
-                ->take(2)
-                ->map(fn ($part) => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($part, 0, 1)))
-                ->implode('') ?: 'F';
+            $mobileInitials = auth()->user()->initials;
+            $mobileAvatar = auth()->user()->avatar_url;
         @endphp
 
         <div
@@ -45,14 +60,14 @@
             ></div>
 
             <aside
-                class="fixed inset-y-0 left-0 z-50 w-72 max-w-[86vw] transform transition-transform duration-300 ease-out lg:translate-x-0"
+                class="app-sidebar fixed inset-y-0 left-0 z-50 max-w-[86vw] transform transition-transform duration-300 ease-out lg:translate-x-0"
                 :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
                 aria-label="Sidebar FINORA"
             >
                 @include('layouts.sidebar')
             </aside>
 
-            <div class="flex min-h-screen min-w-0 flex-col lg:pl-72">
+            <div class="app-main flex min-h-screen min-w-0 flex-col">
                 <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md lg:hidden">
                     <button
                         type="button"
@@ -66,15 +81,33 @@
                     <x-brand />
 
                     <a
+                        href="{{ route('notifications.index') }}"
+                        class="relative ml-auto flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm"
+                        aria-label="Notifikasi"
+                    >
+                        <x-icon name="bell" class="h-[18px] w-[18px]" />
+                        @php $mobileUnread = auth()->user()->unreadNotifications()->count(); @endphp
+                        @if ($mobileUnread > 0)
+                            <span class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                                {{ $mobileUnread > 9 ? '9+' : $mobileUnread }}
+                            </span>
+                        @endif
+                    </a>
+
+                    <a
                         href="{{ route('profile.edit') }}"
-                        class="ml-auto flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-navy-900 to-blue-700 text-xs font-bold text-white"
+                        class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-navy-900 to-blue-700 text-xs font-bold text-white"
                         aria-label="Buka profil"
                     >
-                        {{ $mobileInitials }}
+                        @if ($mobileAvatar)
+                            <img src="{{ $mobileAvatar }}" alt="" class="h-full w-full object-cover">
+                        @else
+                            {{ $mobileInitials }}
+                        @endif
                     </a>
                 </header>
 
-                <main class="page-enter page-transition-target mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                <main id="main-content" tabindex="-1" class="page-enter page-transition-target mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                     <x-flash-message />
 
                     @if ($errors->any())

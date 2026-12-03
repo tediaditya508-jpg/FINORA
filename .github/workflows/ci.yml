@@ -16,12 +16,12 @@ jobs:
         env:
           MYSQL_DATABASE: finora_test
           MYSQL_USER: finora
-          MYSQL_PASSWORD: FinoraDatabase2026!
+          MYSQL_PASSWORD: finora_test_password
           MYSQL_ROOT_PASSWORD: FinoraRoot2026!
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot_test_password"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pFinoraRoot2026!"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -64,6 +64,7 @@ jobs:
       - name: Run database migrations
         run: php artisan migrate --force
         env:
+          APP_ENV: testing
           DB_CONNECTION: mysql
           DB_HOST: 127.0.0.1
           DB_PORT: 3306

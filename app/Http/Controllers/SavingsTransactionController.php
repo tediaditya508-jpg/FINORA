@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\SavingsGoal;
 use App\Models\SavingsTransaction;
 use App\Models\User;
+use App\Notifications\GoalCompleted;
+use App\Notifications\TransactionRecorded;
 use App\Services\SavingsLedger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -186,6 +188,10 @@ class SavingsTransactionController extends Controller
         $transaction = $ledger->record($user, $goal, $validated);
         $goal->refresh();
 
+        if ($transaction->wasRecentlyCreated) {
+            $this->sendNotifications($user, $goal, $transaction);
+        }
+
         $message = $transaction->type === SavingsTransaction::TYPE_DEPOSIT
             ? 'Setoran berhasil disimpan. Saldo target sekarang '.number_format($goal->balance, 0, ',', '.').' rupiah.'
             : 'Penarikan berhasil disimpan. Saldo target sekarang '.number_format($goal->balance, 0, ',', '.').' rupiah.';
@@ -207,5 +213,29 @@ class SavingsTransactionController extends Controller
             'transaction' => $savingsTransaction,
             'goal' => $savingsTransaction->savingsGoal,
         ]);
+    }
+
+    /**
+     * Queue in-app notifications after a new transaction is committed.
+     * Failures must never undo an already saved financial record.
+     */
+    private function sendNotifications(User $user, SavingsGoal $goal, SavingsTransaction $transaction): void
+    {
+        try {
+            if ($user->notify_transactions) {
+                $user->notify(new TransactionRecorded($transaction));
+            }
+
+            $targetAmount = (float) $goal->target_amount;
+            $justCompleted = $goal->status === SavingsGoal::STATUS_COMPLETED
+                && (float) $transaction->balance_before < $targetAmount
+                && (float) $transaction->balance_after >= $targetAmount;
+
+            if ($justCompleted && $user->notify_goal_completed) {
+                $user->notify(new GoalCompleted($goal));
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
     }
 }
