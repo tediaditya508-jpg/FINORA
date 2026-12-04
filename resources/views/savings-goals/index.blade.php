@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Target Tabungan">
     <x-page-header
         title="Tabungan"
         subtitle="Kelola seluruh target tabungan dan pantau perkembangannya."
@@ -20,7 +20,7 @@
             label="Total Nominal Target"
             :value="\App\Support\Currency::format($totalTarget)"
             icon="target"
-            tone="blue"
+            tone="teal"
             :hint="$goals->count().' target ditampilkan'"
             class="animate-rise stagger-1"
         />
@@ -89,12 +89,12 @@
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                 @foreach ($goals as $goal)
                     <article class="card group flex flex-col overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-card {{ $goal->is_cancelled ? 'opacity-80' : '' }} animate-rise" style="animation-delay: {{ min($loop->index * 55, 330) }}ms">
-                        <div class="relative h-24 overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-blue-900">
+                        <div class="relative h-24 overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900">
                             @if ($goal->image_url)
                                 <img src="{{ $goal->image_url }}" alt="Foto target {{ $goal->name }}" class="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105">
                                 <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 to-transparent"></div>
                             @else
-                                <div class="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-blue-400/20 blur-2xl"></div>
+                                <div class="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-teal-400/20 blur-2xl"></div>
                             @endif
 
                             <div class="absolute inset-x-4 bottom-3 flex items-end justify-between gap-3">
@@ -107,7 +107,7 @@
 
                         <div class="flex flex-1 flex-col p-5">
                             <div class="min-w-0">
-                                <a href="{{ route('savings-goals.show', $goal) }}" class="block truncate text-base font-semibold text-navy-950 transition hover:text-blue-700">
+                                <a href="{{ route('savings-goals.show', $goal) }}" class="block truncate text-base font-semibold text-navy-950 transition hover:text-teal-700">
                                     {{ $goal->name }}
                                 </a>
 
@@ -142,12 +142,17 @@
                                         <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Terkumpul</p>
                                         <p class="mt-1 text-lg font-semibold text-navy-950"><x-money :value="$goal->balance" /></p>
                                     </div>
-                                    <p class="text-sm font-semibold {{ $goal->display_status === 'completed' ? 'text-emerald-600' : ($goal->display_status === 'cancelled' ? 'text-slate-400' : 'text-blue-600') }}">{{ number_format($goal->progress_percentage, 1, ',', '.') }}%</p>
+                                    <div class="relative h-14 w-14 shrink-0" role="progressbar" aria-valuenow="{{ $goal->progress_percentage }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres {{ $goal->name }}">
+                                        <div class="absolute inset-0 rounded-full" style="background: conic-gradient(#0d9488 {{ $goal->progress_percentage }}%, #e2e8f0 0);"></div>
+                                        <div class="absolute inset-[5px] flex items-center justify-center rounded-full bg-white">
+                                            <span class="text-[10px] font-bold text-navy-950">{{ round($goal->progress_percentage) }}%</span>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div class="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow="{{ $goal->progress_percentage }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres {{ $goal->name }}">
                                     <div
-                                        class="progress-fill h-full rounded-full {{ $goal->display_status === 'completed' ? 'bg-emerald-500' : ($goal->display_status === 'overdue' ? 'bg-rose-500' : ($goal->display_status === 'cancelled' ? 'bg-slate-400' : 'bg-gradient-to-r from-blue-600 to-cyan-500')) }}"
+                                        class="progress-fill h-full rounded-full {{ $goal->display_status === 'completed' ? 'bg-emerald-500' : ($goal->display_status === 'overdue' ? 'bg-rose-500' : ($goal->display_status === 'cancelled' ? 'bg-slate-400' : 'bg-gradient-to-r from-teal-600 to-emerald-500')) }}"
                                         style="width: {{ $goal->progress_percentage }}%"
                                     ></div>
                                 </div>

@@ -112,6 +112,14 @@
             <circle cx="12" cy="12" r="3" />
             @break
 
+        @case('eye-off')
+            <path d="M17.94 17.94 21 21" />
+            <path d="M10.12 10.12a3 3 0 1 0 4.24 4.24" />
+            <path d="M6.61 6.61 2 2" />
+            <path d="M22 12s-3-7-10-7-10 7-10 7 3 7 10 7 10-7 10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+            @break
+
         @case('target')
             <circle cx="12" cy="12" r="9" />
             <circle cx="12" cy="12" r="5" />
@@ -277,6 +285,18 @@
         @case('panel-left')
             <rect width="18" height="18" x="3" y="3" rx="2" />
             <path d="M9 3v18" />
+            @break
+
+        @case('download')
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" x2="12" y1="15" y2="3" />
+            @break
+
+        @case('printer')
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect width="12" height="8" x="6" y="14" rx="1" />
             @break
 
         @default

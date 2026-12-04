@@ -1,3 +1,3 @@
 @props(['value' => 0])
 
-<span {{ $attributes }}>Rp {{ number_format((float) $value, 0, ',', '.') }}</span>
+<span {{ $attributes->merge(['class' => 'tabular-nums whitespace-nowrap']) }}>Rp {{ number_format((float) $value, 0, ',', '.') }}</span>

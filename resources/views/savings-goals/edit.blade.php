@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Edit Target">
     <x-page-header
         title="Edit Target Tabungan"
         subtitle="Perbarui detail target sesuai kebutuhan Anda."
@@ -42,7 +42,7 @@
 
                     <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
                         <div
-                            class="h-full rounded-full {{ $goal->display_status === 'completed' ? 'bg-emerald-500' : 'bg-blue-600' }}"
+                            class="h-full rounded-full {{ $goal->display_status === 'completed' ? 'bg-emerald-500' : 'bg-teal-600' }}"
                             style="width: {{ $goal->progress_percentage }}%"
                         ></div>
                     </div>

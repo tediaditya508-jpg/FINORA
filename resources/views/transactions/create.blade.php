@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Catat Transaksi">
     <x-page-header
         title="Catat Transaksi"
         subtitle="Tambahkan setoran atau penarikan pada target tabungan Anda."
@@ -59,6 +59,15 @@
                 get balance() { return Number(this.goal()?.balance ?? 0); },
                 get target() { return Number(this.goal()?.target ?? 0); },
                 get amountValue() { return Math.max(0, Number(this.amount) || 0); },
+                get amountDisplay() {
+                    const digits = String(this.amount ?? '').replace(/\D/g, '');
+                    return digits ? Number(digits).toLocaleString('id-ID') : '';
+                },
+                onAmountInput(event) {
+                    const digits = event.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+                    this.amount = digits;
+                    event.target.value = this.amountDisplay;
+                },
                 get withdrawal() { return this.type === 'withdrawal'; },
                 get afterBalance() { return this.withdrawal ? this.balance - this.amountValue : this.balance + this.amountValue; },
                 get insufficient() { return this.withdrawal && this.amountValue > this.balance; },
@@ -212,18 +221,16 @@
                                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-medium text-slate-400">Rp</span>
                                 <input
                                     id="amount"
-                                    name="amount"
-                                    type="number"
-                                    x-model.number="amount"
-                                    value="{{ old('amount') }}"
-                                    min="0.01"
-                                    max="9999999999999.99"
-                                    step="0.01"
-                                    inputmode="decimal"
-                                    placeholder="500000"
+                                    type="text"
+                                    :value="amountDisplay"
+                                    @input="onAmountInput($event)"
+                                    inputmode="numeric"
+                                    autocomplete="off"
+                                    placeholder="500.000"
                                     class="input pl-10 @error('amount') input-error @enderror"
                                     required
                                 >
+                                <input type="hidden" name="amount" :value="amount">
                             </div>
                             <p class="mt-1.5 text-xs text-slate-400" x-show="goal()">
                                 Saldo tersedia: <span class="font-semibold" :class="insufficient ? 'text-rose-600' : 'text-slate-600'" x-text="rupiah(balance)"></span>
@@ -354,7 +361,7 @@
 
                     <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-500">
                         <div class="flex items-start gap-2">
-                            <x-icon name="shield" class="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                            <x-icon name="shield" class="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
                             <p>Transaksi diproses dalam database transaction. Saldo dihitung dari riwayat transaksi dan penarikan melebihi saldo akan ditolak oleh server.</p>
                         </div>
                     </div>
@@ -389,7 +396,7 @@
                             </div>
 
                             <div class="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
-                                <div class="progress-fill h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-500" :style="`width: ${progress}%`"></div>
+                                <div class="progress-fill h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500" :style="`width: ${progress}%`"></div>
                             </div>
 
                             <div class="mt-2 flex justify-between text-xs text-slate-500">
@@ -414,7 +421,7 @@
 
                 <div class="card card-body animate-rise stagger-2">
                     <div class="flex items-center gap-2 text-slate-700">
-                        <x-icon name="info" class="h-4 w-4 text-blue-600" />
+                        <x-icon name="info" class="h-4 w-4 text-teal-600" />
                         <h3 class="text-sm font-semibold">Ketentuan transaksi</h3>
                     </div>
                     <ul class="mt-3 space-y-2.5 text-xs leading-relaxed text-slate-500">

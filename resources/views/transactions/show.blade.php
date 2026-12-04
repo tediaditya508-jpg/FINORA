@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Detail Transaksi">
     <x-page-header
         title="Detail Transaksi"
         subtitle="Rincian transaksi yang tercatat pada akun Anda."
@@ -52,7 +52,7 @@
                     <div>
                         <dt class="text-xs font-medium uppercase tracking-wider text-slate-400">Target tabungan</dt>
                         <dd class="mt-1.5">
-                            <a href="{{ route('savings-goals.show', $goal) }}" class="text-sm font-semibold text-navy-950 transition hover:text-blue-700">{{ $goal->name }}</a>
+                            <a href="{{ route('savings-goals.show', $goal) }}" class="text-sm font-semibold text-navy-950 transition hover:text-teal-700">{{ $goal->name }}</a>
                         </dd>
                     </div>
                     <div>
@@ -110,7 +110,7 @@
 
                 <div class="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-500">
                     <div class="flex items-start gap-2">
-                        <x-icon name="shield" class="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                        <x-icon name="shield" class="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
                         <p>Transaksi keuangan bersifat permanen untuk menjaga integritas riwayat. Saldo sebelum dan sesudah disimpan sebagai snapshot audit.</p>
                     </div>
                 </div>
@@ -126,7 +126,7 @@
 
                 <div class="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
                     <div
-                        class="progress-fill h-full rounded-full {{ $goal->display_status === 'completed' ? 'bg-emerald-500' : ($goal->display_status === 'cancelled' ? 'bg-slate-400' : 'bg-gradient-to-r from-blue-600 to-cyan-500') }}"
+                        class="progress-fill h-full rounded-full {{ $goal->display_status === 'completed' ? 'bg-emerald-500' : ($goal->display_status === 'cancelled' ? 'bg-slate-400' : 'bg-gradient-to-r from-teal-600 to-emerald-500') }}"
                         style="width: {{ $goal->progress_percentage }}%"
                     ></div>
                 </div>
@@ -138,7 +138,7 @@
 
                 <div class="mt-5 flex items-center justify-between gap-2 border-t border-slate-100 pt-4">
                     <x-status-badge :status="$goal->display_status" />
-                    <a href="{{ route('savings-goals.show', $goal) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 transition hover:text-blue-800">
+                    <a href="{{ route('savings-goals.show', $goal) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-teal-600 transition hover:text-teal-800">
                         Detail target
                         <x-icon name="chevron-right" class="h-3.5 w-3.5" />
                     </a>

@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout :title="$goal->name">
     <x-page-header
         :title="$goal->name"
         subtitle="Detail target tabungan dan seluruh riwayat transaksinya."
@@ -40,15 +40,15 @@
             <div class="relative overflow-hidden p-6 text-white sm:p-7">
                 @if ($goal->image_url)
                     <img src="{{ $goal->image_url }}" alt="Foto target {{ $goal->name }}" class="absolute inset-0 h-full w-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-br from-navy-950/95 via-navy-950/85 to-blue-900/80"></div>
+                    <div class="absolute inset-0 bg-gradient-to-br from-navy-950/95 via-navy-950/85 to-teal-900/80"></div>
                 @else
-                    <div class="absolute inset-0 bg-gradient-to-br from-navy-950 via-navy-900 to-blue-900"></div>
+                    <div class="absolute inset-0 bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900"></div>
                 @endif
-                <div class="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-blue-400/20 blur-3xl"></div>
+                <div class="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-teal-400/20 blur-3xl"></div>
 
                 <div class="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div class="flex items-start gap-3">
-                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-blue-200 ring-1 ring-white/10">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-teal-200 ring-1 ring-white/10">
                             <x-icon :name="$goal->icon_name" class="h-6 w-6" />
                         </span>
                         <div>
@@ -57,7 +57,7 @@
                                 <x-status-badge :status="$goal->display_status" class="bg-white/10 text-white ring-1 ring-inset ring-white/15" />
                                 <x-priority-badge :priority="$goal->priority" class="bg-white/10 text-white ring-1 ring-inset ring-white/15" />
                             </div>
-                            <p class="mt-2 flex items-center gap-1.5 text-xs text-blue-200">
+                            <p class="mt-2 flex items-center gap-1.5 text-xs text-teal-200">
                                 <x-icon name="calendar" class="h-3.5 w-3.5" />
                                 @if ($goal->target_date)
                                     Target {{ $goal->target_date->locale('id')->translatedFormat('d F Y') }}
@@ -74,14 +74,14 @@
                 @endif
 
                 <div class="relative mt-6">
-                    <p class="text-xs font-medium uppercase tracking-wider text-blue-200">Dana terkumpul</p>
+                    <p class="text-xs font-medium uppercase tracking-wider text-teal-200">Dana terkumpul</p>
                     <div class="mt-1 flex flex-wrap items-end justify-between gap-3">
                         <p class="text-3xl font-semibold tracking-tight"><x-count-up :value="$goal->balance" /></p>
-                        <p class="text-sm font-semibold text-cyan-200">{{ number_format($goal->progress_percentage, 1, ',', '.') }}%</p>
+                        <p class="text-sm font-semibold text-teal-200">{{ number_format($goal->progress_percentage, 1, ',', '.') }}%</p>
                     </div>
 
                     <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow="{{ $goal->progress_percentage }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres {{ $goal->name }}">
-                        <div class="progress-fill h-full rounded-full bg-gradient-to-r from-cyan-300 to-blue-400" style="width: {{ $goal->progress_percentage }}%"></div>
+                        <div class="progress-fill h-full rounded-full bg-gradient-to-r from-teal-300 to-emerald-400" style="width: {{ $goal->progress_percentage }}%"></div>
                     </div>
 
                     <div class="mt-2.5 flex flex-col justify-between gap-1 text-xs text-slate-300 sm:flex-row">
@@ -113,7 +113,7 @@
                 </div>
                 <div class="p-5">
                     <p class="text-xs font-medium text-slate-500">Perkiraan tercapai</p>
-                    <p class="mt-1.5 text-base font-semibold text-blue-700">
+                    <p class="mt-1.5 text-base font-semibold text-teal-700">
                         {{ $estimatedDate ? $estimatedDate->locale('id')->translatedFormat('d M Y') : 'Belum tersedia' }}
                     </p>
                     <p class="mt-0.5 text-[11px] text-slate-400">
@@ -187,7 +187,7 @@
 
             <div class="card card-body animate-rise stagger-2">
                 <div class="flex items-center gap-2 text-slate-700">
-                    <x-icon name="shield" class="h-4 w-4 text-blue-600" />
+                    <x-icon name="shield" class="h-4 w-4 text-teal-600" />
                     <h3 class="text-sm font-semibold">Keamanan data</h3>
                 </div>
                 <p class="mt-2 text-xs leading-relaxed text-slate-500">
@@ -243,7 +243,7 @@
                 <h3 class="section-title">Riwayat transaksi target</h3>
                 <p class="section-subtitle">Setoran dan penarikan pada target ini, termasuk saldo sebelum dan sesudah transaksi.</p>
             </div>
-            <a href="{{ route('transactions.index', ['goal_id' => $goal->id]) }}" class="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 transition hover:text-blue-800">
+            <a href="{{ route('transactions.index', ['goal_id' => $goal->id]) }}" class="inline-flex items-center gap-1 text-sm font-semibold text-teal-600 transition hover:text-teal-800">
                 Filter di halaman transaksi
                 <x-icon name="chevron-right" class="h-4 w-4" />
             </a>
@@ -261,7 +261,7 @@
 
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <p class="text-sm font-semibold text-navy-950 group-hover:text-blue-700">{{ $transaction->type_label }}</p>
+                            <p class="text-sm font-semibold text-navy-950 group-hover:text-teal-700">{{ $transaction->type_label }}</p>
                             @if ($transaction->type === 'withdrawal')
                                 <span class="badge bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-100">{{ $transaction->category_label }}</span>
                             @elseif ($transaction->method_label)

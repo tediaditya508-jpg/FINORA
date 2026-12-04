@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Pengaturan">
     <x-page-header
         title="Pengaturan"
         subtitle="Sesuaikan tampilan dashboard dan notifikasi sesuai kebutuhan Anda."
@@ -15,7 +15,7 @@
         <aside class="space-y-5">
             <div class="card card-body">
                 <div class="flex items-center gap-2 text-slate-700">
-                    <x-icon name="settings" class="h-4 w-4 text-blue-600" />
+                    <x-icon name="settings" class="h-4 w-4 text-teal-600" />
                     <h3 class="text-sm font-semibold">Preferensi akun</h3>
                 </div>
                 <p class="mt-2 text-xs leading-relaxed text-slate-500">
@@ -44,7 +44,13 @@
             </div>
         </aside>
 
-        <form method="POST" action="{{ route('settings.update') }}" class="space-y-5 lg:col-span-2">
+        <form
+            method="POST"
+            action="{{ route('settings.update') }}"
+            class="space-y-5 lg:col-span-2"
+            x-data="{ submitting: false }"
+            @submit="submitting = true"
+        >
             @csrf
             @method('PATCH')
 
@@ -65,11 +71,17 @@
                         '3m' => ['label' => '3 bulan', 'hint' => 'Triwulan'],
                         '1y' => ['label' => '1 tahun', 'hint' => 'Tahunan'],
                     ] as $value => $option)
+                        @php $isSelectedPeriod = $selectedPeriod === $value; @endphp
                         <label
-                            class="cursor-pointer rounded-xl border p-3.5 text-center transition duration-150 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm"
-                            :class="'{{ $selectedPeriod === $value ? 'border-blue-500 bg-blue-50/70 ring-2 ring-blue-500/10' : 'border-slate-200 bg-white' }}'"
+                            class="cursor-pointer rounded-xl border p-3.5 text-center transition duration-150 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-sm {{ $isSelectedPeriod ? 'border-teal-500 bg-teal-50/70 ring-2 ring-teal-500/10' : 'border-slate-200 bg-white' }}"
                         >
-                            <input type="radio" name="dashboard_period" value="{{ $value }}" class="sr-only" @checked($selectedPeriod === $value)>
+                            <input
+                                type="radio"
+                                name="dashboard_period"
+                                value="{{ $value }}"
+                                class="sr-only"
+                                @checked($isSelectedPeriod)
+                            >
                             <span class="block text-sm font-semibold text-navy-950">{{ $option['label'] }}</span>
                             <span class="mt-0.5 block text-[11px] text-slate-500">{{ $option['hint'] }}</span>
                         </label>
@@ -90,7 +102,7 @@
                 </header>
 
                 <div class="mt-5 space-y-3">
-                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-blue-200 hover:bg-blue-50/30">
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-teal-200 hover:bg-teal-50/30">
                         <input
                             type="checkbox"
                             name="notify_transactions"
@@ -98,8 +110,8 @@
                             class="peer sr-only"
                             @checked((bool) old('notify_transactions', $user->notify_transactions))
                         >
-                        <span class="mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full bg-slate-300 p-0.5 transition peer-checked:bg-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400 peer-focus-visible:ring-offset-2">
-                            <span class="h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4"></span>
+                        <span class="mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full bg-slate-300 p-0.5 transition peer-checked:bg-emerald-500 peer-checked:[&>span]:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400 peer-focus-visible:ring-offset-2">
+                            <span class="h-4 w-4 rounded-full bg-white shadow-sm transition"></span>
                         </span>
                         <span class="min-w-0">
                             <span class="block text-sm font-semibold text-navy-950">Transaksi baru</span>
@@ -109,7 +121,7 @@
                         </span>
                     </label>
 
-                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-blue-200 hover:bg-blue-50/30">
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-teal-200 hover:bg-teal-50/30">
                         <input
                             type="checkbox"
                             name="notify_goal_completed"
@@ -117,8 +129,8 @@
                             class="peer sr-only"
                             @checked((bool) old('notify_goal_completed', $user->notify_goal_completed))
                         >
-                        <span class="mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full bg-slate-300 p-0.5 transition peer-checked:bg-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400 peer-focus-visible:ring-offset-2">
-                            <span class="h-4 w-4 rounded-full bg-white shadow-sm transition peer-checked:translate-x-4"></span>
+                        <span class="mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full bg-slate-300 p-0.5 transition peer-checked:bg-emerald-500 peer-checked:[&>span]:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400 peer-focus-visible:ring-offset-2">
+                            <span class="h-4 w-4 rounded-full bg-white shadow-sm transition"></span>
                         </span>
                         <span class="min-w-0">
                             <span class="block text-sm font-semibold text-navy-950">Target tercapai</span>

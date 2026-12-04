@@ -54,7 +54,10 @@ class ApplicationPagesTest extends TestCase
             route('transactions.create'),
             route('transactions.show', $transaction),
             route('reports.index'),
+            route('reports.print'),
             route('profile.edit'),
+            route('settings.edit'),
+            route('notifications.index'),
         ];
 
         foreach ($pages as $url) {
@@ -69,13 +72,18 @@ class ApplicationPagesTest extends TestCase
         $response = $this->actingAs($user)->get(route('dashboard'));
 
         $response->assertSee('Dashboard')
-            ->assertSee('Tabungan')
+            ->assertSee('Target Tabungan')
             ->assertSee('Transaksi')
+            ->assertSee('Riwayat Transaksi')
             ->assertSee('Laporan')
             ->assertSee('Profil')
+            ->assertSee('Pengaturan')
+            ->assertSee('Notifikasi')
             ->assertSee(route('savings-goals.index'))
             ->assertSee(route('transactions.index'))
             ->assertSee(route('reports.index'))
-            ->assertSee(route('profile.edit'));
+            ->assertSee(route('profile.edit'))
+            ->assertSee(route('settings.edit'))
+            ->assertSee(route('notifications.index'));
     }
 }

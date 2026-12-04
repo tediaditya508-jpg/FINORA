@@ -4,7 +4,7 @@
         <p class="mt-1 text-sm text-slate-500">Gunakan password yang panjang dan acak agar akun tetap aman.</p>
     </header>
 
-    <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-5">
+    <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-5" x-data="{ submitting: false }" @submit="submitting = true">
         @csrf
         @method('put')
 
@@ -29,7 +29,7 @@
         </div>
 
         <div class="flex items-center gap-4 border-t border-slate-100 pt-5">
-            <x-primary-button>Perbarui password</x-primary-button>
+            <x-submit-button label="Perbarui password" loading="Memperbarui..." icon="lock" />
 
             @if (session('status') === 'password-updated')
                 <p

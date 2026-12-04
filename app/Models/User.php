@@ -40,6 +40,18 @@ class User extends Authenticatable
     ];
 
     /**
+     * Default attribute values so a freshly instantiated user behaves like
+     * one loaded from the database, even before the row is refreshed.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'dashboard_period' => '30d',
+        'notify_transactions' => true,
+        'notify_goal_completed' => true,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

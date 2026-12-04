@@ -15,7 +15,7 @@
     </x-danger-button>
 
     <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
+        <form method="post" action="{{ route('profile.destroy') }}" class="p-6" x-data="{ submitting: false }" @submit="submitting = true">
             @csrf
             @method('delete')
 
@@ -49,9 +49,7 @@
                     Batal
                 </x-secondary-button>
 
-                <x-danger-button>
-                    Hapus akun
-                </x-danger-button>
+                <x-submit-button label="Hapus akun" loading="Menghapus..." icon="trash" class="btn btn-danger" />
             </div>
         </form>
     </x-modal>

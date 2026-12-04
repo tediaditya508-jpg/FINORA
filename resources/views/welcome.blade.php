@@ -47,19 +47,19 @@
 
         <main>
             <section class="relative overflow-hidden">
-                <div class="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-gradient-to-b from-blue-50/80 to-transparent"></div>
-                <div class="pointer-events-none absolute -right-24 top-24 h-96 w-96 rounded-full bg-blue-200/30 blur-3xl"></div>
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-gradient-to-b from-teal-50/80 to-transparent"></div>
+                <div class="pointer-events-none absolute -right-24 top-24 h-96 w-96 rounded-full bg-teal-200/30 blur-3xl"></div>
 
                 <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
                     <div>
-                        <span class="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-white/80 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-700 shadow-sm">
-                            <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+                        <span class="inline-flex items-center gap-2 rounded-full border border-teal-200/70 bg-white/80 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700 shadow-sm">
+                            <span class="h-1.5 w-1.5 rounded-full bg-teal-500"></span>
                             Personal Savings Management
                         </span>
 
                         <h1 class="mt-6 text-4xl font-semibold leading-[1.12] tracking-tight text-navy-950 sm:text-5xl lg:text-[52px]">
                             Kelola tabungan dengan
-                            <span class="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">tujuan yang jelas.</span>
+                            <span class="bg-gradient-to-r from-teal-600 to-emerald-500 bg-clip-text text-transparent">tujuan yang jelas.</span>
                         </h1>
 
                         <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-600">
@@ -93,32 +93,32 @@
                     </div>
 
                     <div class="relative mx-auto w-full max-w-lg lg:mx-0">
-                        <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-blue-500/10 to-cyan-400/10 blur-2xl"></div>
+                        <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-teal-500/10 to-emerald-400/10 blur-2xl"></div>
 
                         <div class="relative overflow-hidden rounded-3xl border border-white/60 bg-navy-950 p-5 shadow-card sm:p-6">
                             <div class="flex items-center justify-between">
                                 <x-brand light />
-                                <span class="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-medium text-slate-300">Tampilan dashboard</span>
+                                <span class="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-medium text-slate-300" title="Pratinjau ilustratif, bukan data akun Anda">Ilustrasi tampilan</span>
                             </div>
 
                             <div class="mt-6 rounded-2xl border border-white/10 bg-white/[0.06] p-5">
                                 <div class="flex items-start justify-between">
                                     <div>
-                                        <p class="text-[11px] text-blue-200">Total saldo tabungan</p>
+                                        <p class="text-[11px] text-teal-200">Total saldo tabungan</p>
                                         <p class="mt-1 text-2xl font-semibold text-white">Rp 12.450.000</p>
                                     </div>
-                                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/20 text-blue-200">
+                                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/20 text-teal-200">
                                         <x-icon name="wallet" class="h-4 w-4" />
                                     </span>
                                 </div>
                                 <div class="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
-                                    <div class="h-full w-2/3 rounded-full bg-gradient-to-r from-cyan-300 to-blue-400"></div>
+                                    <div class="h-full w-2/3 rounded-full bg-gradient-to-r from-teal-300 to-emerald-400"></div>
                                 </div>
                                 <p class="mt-2 text-[10px] text-slate-400">Progres terhadap total target</p>
                             </div>
 
                             <div class="mt-4 space-y-3">
-                                @foreach ([['Dana darurat', '78%', 'w-[78%]', 'bg-blue-500'], ['Laptop baru', '45%', 'w-[45%]', 'bg-cyan-400'], ['Liburan akhir tahun', '92%', 'w-[92%]', 'bg-emerald-400']] as [$name, $percent, $width, $color])
+                                @foreach ([['Dana darurat', '78%', 'w-[78%]', 'bg-teal-500'], ['Laptop baru', '45%', 'w-[45%]', 'bg-emerald-400'], ['Liburan akhir tahun', '92%', 'w-[92%]', 'bg-emerald-400']] as [$name, $percent, $width, $color])
                                     <div class="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3.5">
                                         <div class="flex items-center justify-between">
                                             <p class="text-xs font-medium text-white">{{ $name }}</p>
@@ -147,7 +147,7 @@
 
             <section id="fitur" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <div class="mx-auto max-w-2xl text-center">
-                    <p class="text-xs font-semibold uppercase tracking-[0.22em] text-blue-600">Fitur utama</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.22em] text-teal-600">Fitur utama</p>
                     <h2 class="mt-3 text-3xl font-semibold tracking-tight text-navy-950">Semua yang dibutuhkan untuk menabung lebih terarah</h2>
                     <p class="mt-3 text-sm leading-relaxed text-slate-500">Dirancang sederhana agar Anda fokus pada tujuan finansial, bukan pada rumitnya pencatatan.</p>
                 </div>
@@ -159,7 +159,7 @@
                         ['report', 'Laporan informatif', 'Lihat total setoran, penarikan, saldo keseluruhan, serta grafik perkembangan tabungan per periode.'],
                     ] as [$icon, $title, $description])
                         <div class="card p-6 transition duration-200 hover:-translate-y-1 hover:shadow-card">
-                            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+                            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-100">
                                 <x-icon :name="$icon" class="h-5 w-5" />
                             </span>
                             <h3 class="mt-5 text-base font-semibold text-navy-950">{{ $title }}</h3>
@@ -173,7 +173,7 @@
                 <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                     <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-blue-600">Cara kerja</p>
+                            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-teal-600">Cara kerja</p>
                             <h2 class="mt-3 text-3xl font-semibold tracking-tight text-navy-950">Tiga langkah sederhana</h2>
                             <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500">
                                 Mulai dari satu target, catat transaksi secara konsisten, lalu evaluasi perkembangan melalui laporan.
@@ -200,12 +200,12 @@
             </section>
 
             <section id="keamanan" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-blue-900 px-6 py-10 text-white sm:px-10 lg:px-14 lg:py-14">
-                    <div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-400/20 blur-3xl"></div>
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900 px-6 py-10 text-white sm:px-10 lg:px-14 lg:py-14">
+                    <div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl"></div>
 
                     <div class="relative grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
                         <div>
-                            <div class="flex items-center gap-2 text-blue-300">
+                            <div class="flex items-center gap-2 text-teal-300">
                                 <x-icon name="shield" class="h-5 w-5" />
                                 <p class="text-xs font-semibold uppercase tracking-[0.2em]">Keamanan data</p>
                             </div>

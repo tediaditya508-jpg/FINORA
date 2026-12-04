@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Riwayat Transaksi">
     <x-page-header
         title="Transaksi"
         subtitle="Seluruh riwayat setoran dan penarikan dari target tabungan Anda."
@@ -36,7 +36,7 @@
             label="Selisih Bersih"
             :value="\App\Support\Currency::format($filteredDeposits - $filteredWithdrawals)"
             icon="trending-up"
-            tone="blue"
+            tone="teal"
             hint="Uang masuk dikurangi uang keluar"
             class="animate-rise stagger-3"
         />
@@ -177,7 +177,7 @@
                                     <span class="text-[11px] text-slate-400">{{ $transaction->occurred_at->format('H:i') }} WIB</span>
                                 </td>
                                 <td class="table-td">
-                                    <a href="{{ route('savings-goals.show', $transaction->savingsGoal) }}" class="font-medium text-navy-950 transition hover:text-blue-700">
+                                    <a href="{{ route('savings-goals.show', $transaction->savingsGoal) }}" class="font-medium text-navy-950 transition hover:text-teal-700">
                                         {{ $transaction->savingsGoal?->name ?? 'Target tidak tersedia' }}
                                     </a>
                                     <span class="mt-0.5 block max-w-[220px] truncate text-[11px] text-slate-400">{{ $transaction->reason ?: ($transaction->description ?: '—') }}</span>
@@ -196,7 +196,7 @@
                                     <x-money :value="$transaction->balance_after" />
                                 </td>
                                 <td class="table-td text-right">
-                                    <a href="{{ route('transactions.show', $transaction) }}" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50">
+                                    <a href="{{ route('transactions.show', $transaction) }}" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-600 transition hover:bg-teal-50">
                                         Detail
                                     </a>
                                 </td>

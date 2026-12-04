@@ -1,11 +1,29 @@
-<x-app-layout>
+<x-app-layout title="Laporan">
     <x-page-header
         title="Laporan"
         subtitle="Analisis setoran, penarikan, dan perkembangan tabungan Anda."
     >
         <x-slot name="actions">
-            <a href="{{ route('transactions.create', ['type' => 'deposit']) }}" class="btn btn-secondary">
-                <x-icon name="deposit" class="h-4 w-4 text-emerald-600" />
+            <a
+                href="{{ route('reports.export', request()->query()) }}"
+                class="btn btn-secondary"
+                data-no-progress
+                download
+            >
+                <x-icon name="download" class="h-4 w-4 text-emerald-600" />
+                Ekspor CSV
+            </a>
+            <a
+                href="{{ route('reports.print', request()->query()) }}"
+                class="btn btn-secondary"
+                target="_blank"
+                rel="noopener"
+            >
+                <x-icon name="printer" class="h-4 w-4 text-teal-600" />
+                Cetak / PDF
+            </a>
+            <a href="{{ route('transactions.create', ['type' => 'deposit']) }}" class="btn btn-primary">
+                <x-icon name="deposit" class="h-4 w-4" />
                 Catat Setoran
             </a>
         </x-slot>
@@ -62,6 +80,7 @@
             icon="deposit"
             tone="emerald"
             hint="Pada periode yang dipilih"
+            class="animate-rise stagger-1"
         />
         <x-stat-card
             label="Total Penarikan"
@@ -69,6 +88,7 @@
             icon="withdraw"
             tone="amber"
             hint="Pada periode yang dipilih"
+            class="animate-rise stagger-2"
         />
         <x-stat-card
             label="Saldo Keseluruhan"
@@ -76,13 +96,15 @@
             icon="wallet"
             tone="navy"
             hint="Seluruh setoran dikurangi penarikan"
+            class="animate-rise stagger-3"
         />
         <x-stat-card
             label="Arus Bersih Periode"
             :value="\App\Support\Currency::format($netPeriod)"
             icon="trending-up"
-            tone="blue"
+            tone="teal"
             :hint="$periodTransactions->count().' transaksi pada periode ini'"
+            class="animate-rise stagger-4"
         />
     </section>
 
@@ -94,7 +116,7 @@
                     <p class="section-subtitle">Setoran dan penarikan per bulan.</p>
                 </div>
                 <div class="flex items-center gap-4 text-xs text-slate-500">
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-blue-600"></span> Setoran</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-teal-600"></span> Setoran</span>
                     <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Penarikan</span>
                 </div>
             </div>
@@ -108,16 +130,16 @@
                                     $depositHeight = max(2, ($month['deposit'] / $maxMonthly) * 100);
                                     $withdrawalHeight = max(2, ($month['withdrawal'] / $maxMonthly) * 100);
                                 @endphp
-                                <div class="flex min-w-[32px] flex-1 flex-col items-center gap-2" :title="'{{ $month['full_label'] }}'">
+                                <div class="flex min-w-[32px] flex-1 flex-col items-center gap-2" title="{{ $month['full_label'] }}">
                                     <div class="flex h-44 w-full items-end justify-center gap-1">
                                         <div
-                                            class="w-[38%] rounded-t-md bg-blue-600/90 transition-all duration-300 hover:bg-blue-700"
-                                            style="height: {{ $depositHeight }}%"
+                                            class="chart-bar w-[38%] rounded-t-md bg-teal-600/90 transition-all duration-300 hover:bg-teal-700"
+                                            style="height: {{ $depositHeight }}%; animation-delay: {{ $loop->index * 50 }}ms"
                                             title="{{ $month['full_label'] }} — Setoran: {{ \App\Support\Currency::format($month['deposit']) }}"
                                         ></div>
                                         <div
-                                            class="w-[38%] rounded-t-md bg-amber-400/90 transition-all duration-300 hover:bg-amber-500"
-                                            style="height: {{ $withdrawalHeight }}%"
+                                            class="chart-bar w-[38%] rounded-t-md bg-amber-400/90 transition-all duration-300 hover:bg-amber-500"
+                                            style="height: {{ $withdrawalHeight }}%; animation-delay: {{ $loop->index * 50 + 30 }}ms"
                                             title="{{ $month['full_label'] }} — Penarikan: {{ \App\Support\Currency::format($month['withdrawal']) }}"
                                         ></div>
                                     </div>
@@ -163,12 +185,12 @@
                     <span class="text-sm font-semibold text-amber-700"><x-money :value="$totalWithdrawals" /></span>
                 </div>
 
-                <div class="flex items-center justify-between gap-3 rounded-xl bg-blue-50/60 px-4 py-3">
-                    <div class="flex items-center gap-2 text-blue-700">
+                <div class="flex items-center justify-between gap-3 rounded-xl bg-teal-50/60 px-4 py-3">
+                    <div class="flex items-center gap-2 text-teal-700">
                         <x-icon name="transactions" class="h-4 w-4" />
                         <span class="text-xs font-medium">Jumlah transaksi</span>
                     </div>
-                    <span class="text-sm font-semibold text-blue-700">{{ $periodTransactions->count() }}</span>
+                    <span class="text-sm font-semibold text-teal-700">{{ $periodTransactions->count() }}</span>
                 </div>
 
                 <div class="border-t border-slate-100 pt-4">
@@ -258,8 +280,8 @@
                         <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" class="h-auto w-full" role="img" aria-label="Grafik perkembangan saldo tabungan">
                             <defs>
                                 <linearGradient id="balance-area" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#2563eb" stop-opacity="0.22" />
-                                    <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01" />
+                                    <stop offset="0%" stop-color="#0d9488" stop-opacity="0.22" />
+                                    <stop offset="100%" stop-color="#0d9488" stop-opacity="0.01" />
                                 </linearGradient>
                             </defs>
 
@@ -269,10 +291,10 @@
                             @endfor
 
                             <polygon points="{{ $area }}" fill="url(#balance-area)" />
-                            <polyline points="{{ $polyline }}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <polyline points="{{ $polyline }}" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 
                             @foreach ($pointLabels as $point)
-                                <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="4" fill="#ffffff" stroke="#2563eb" stroke-width="2">
+                                <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="4" fill="#ffffff" stroke="#0d9488" stroke-width="2">
                                     <title>{{ $point['month']['full_label'] }} — Saldo: {{ \App\Support\Currency::format($point['month']['balance']) }}</title>
                                 </circle>
                             @endforeach
@@ -310,12 +332,12 @@
                     <a href="{{ route('savings-goals.show', $goal) }}" class="block rounded-xl px-2 py-3 transition hover:bg-slate-50 {{ $loop->last ? '' : 'border-b border-slate-100' }}">
                         <div class="flex items-start justify-between gap-3">
                             <p class="min-w-0 truncate text-sm font-medium text-navy-950">{{ $goal->name }}</p>
-                            <span class="shrink-0 text-xs font-semibold text-blue-600">{{ number_format($goal->progress_percentage, 1, ',', '.') }}%</span>
+                            <span class="shrink-0 text-xs font-semibold text-teal-600">{{ number_format($goal->progress_percentage, 1, ',', '.') }}%</span>
                         </div>
 
                         <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
                             <div
-                                class="h-full rounded-full {{ $goal->display_status === 'completed' ? 'bg-emerald-500' : 'bg-blue-600' }}"
+                                class="h-full rounded-full {{ $goal->display_status === 'completed' ? 'bg-emerald-500' : 'bg-teal-600' }}"
                                 style="width: {{ $goal->progress_percentage }}%"
                             ></div>
                         </div>

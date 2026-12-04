@@ -1,25 +1,31 @@
-<x-app-layout>
+<x-app-layout title="Profil">
     <x-page-header
         title="Profil & Pengaturan"
         subtitle="Kelola identitas akun, keamanan, dan preferensi Anda."
-    />
+    >
+        <x-slot name="actions">
+            <a href="{{ route('settings.edit') }}" class="btn btn-secondary">
+                <x-icon name="settings" class="h-4 w-4 text-teal-600" />
+                Buka Pengaturan
+            </a>
+        </x-slot>
+    </x-page-header>
 
     @php
-        $initials = \Illuminate\Support\Str::of($user->name)
-            ->explode(' ')
-            ->filter()
-            ->take(2)
-            ->map(fn ($part) => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($part, 0, 1)))
-            ->implode('') ?: 'F';
+        $initials = $user->initials;
     @endphp
 
     <div class="grid gap-5 lg:grid-cols-3">
         <aside class="space-y-5">
             <div class="card overflow-hidden">
-                <div class="h-24 bg-gradient-to-br from-navy-950 via-navy-900 to-blue-900"></div>
+                <div class="h-24 bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900"></div>
                 <div class="px-5 pb-5">
-                    <div class="-mt-9 flex h-[72px] w-[72px] items-center justify-center rounded-2xl border-4 border-white bg-gradient-to-br from-blue-500 to-cyan-400 text-xl font-bold text-white shadow-md">
-                        {{ $initials }}
+                    <div class="-mt-9 flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-gradient-to-br from-teal-500 to-emerald-400 text-xl font-bold text-white shadow-md">
+                        @if ($user->avatar_url)
+                            <img src="{{ $user->avatar_url }}" alt="Foto profil {{ $user->name }}" class="h-full w-full object-cover">
+                        @else
+                            {{ $initials }}
+                        @endif
                     </div>
 
                     <h2 class="mt-3 truncate text-lg font-semibold text-navy-950">{{ $user->name }}</h2>
@@ -49,7 +55,7 @@
 
             <div class="card card-body">
                 <div class="flex items-center gap-2 text-slate-700">
-                    <x-icon name="shield" class="h-4 w-4 text-blue-600" />
+                    <x-icon name="shield" class="h-4 w-4 text-teal-600" />
                     <h3 class="text-sm font-semibold">Keamanan akun</h3>
                 </div>
                 <p class="mt-2 text-xs leading-relaxed text-slate-500">

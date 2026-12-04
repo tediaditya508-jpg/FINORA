@@ -23,11 +23,11 @@
         <title>{{ isset($title) ? $title.' · FINORA' : 'FINORA · Personal Savings' }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&family=plus+jakarta+sans:500,600,700,800&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-full bg-slate-50 font-sans">
+    <body class="min-h-full bg-slate-50 font-sans antialiased">
         <a
             href="#main-content"
             class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-xl focus:bg-navy-950 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-card"
@@ -39,8 +39,10 @@
         <x-route-loader />
 
         @php
-            $mobileInitials = auth()->user()->initials;
-            $mobileAvatar = auth()->user()->avatar_url;
+            $layoutUser = auth()->user();
+            $layoutInitials = $layoutUser->initials;
+            $layoutAvatar = $layoutUser->avatar_url;
+            $layoutUnread = $layoutUser->unreadNotifications()->count();
         @endphp
 
         <div
@@ -60,51 +62,108 @@
             ></div>
 
             <aside
+                id="app-sidebar"
                 class="app-sidebar fixed inset-y-0 left-0 z-50 max-w-[86vw] transform transition-transform duration-300 ease-out lg:translate-x-0"
                 :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
                 aria-label="Sidebar FINORA"
             >
-                @include('layouts.sidebar')
+                @include('layouts.sidebar', ['unreadCount' => $layoutUnread])
             </aside>
 
             <div class="app-main flex min-h-screen min-w-0 flex-col">
-                <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md lg:hidden">
+                <header class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-slate-200/80 bg-white/90 px-3 backdrop-blur-md sm:gap-3 sm:px-4 lg:hidden">
                     <button
                         type="button"
-                        class="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-navy-900"
-                        @click="sidebarOpen = true"
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-navy-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
+                        @click="sidebarOpen = ! sidebarOpen"
+                        :aria-expanded="sidebarOpen ? 'true' : 'false'"
+                        aria-controls="app-sidebar"
                         aria-label="Buka menu"
                     >
                         <x-icon name="menu" class="h-5 w-5" />
                     </button>
 
-                    <x-brand />
+                    <div class="min-w-0 flex-1 overflow-hidden">
+                        <x-brand />
+                    </div>
 
-                    <a
-                        href="{{ route('notifications.index') }}"
-                        class="relative ml-auto flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm"
-                        aria-label="Notifikasi"
-                    >
-                        <x-icon name="bell" class="h-[18px] w-[18px]" />
-                        @php $mobileUnread = auth()->user()->unreadNotifications()->count(); @endphp
-                        @if ($mobileUnread > 0)
-                            <span class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
-                                {{ $mobileUnread > 9 ? '9+' : $mobileUnread }}
+                    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                        <a
+                            href="{{ route('notifications.index') }}"
+                            class="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-navy-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+                            aria-label="Notifikasi{{ $layoutUnread > 0 ? ' ('.$layoutUnread.' belum dibaca)' : '' }}"
+                        >
+                            <x-icon name="bell" class="h-[18px] w-[18px]" />
+                            @if ($layoutUnread > 0)
+                                <span class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                                    {{ $layoutUnread > 9 ? '9+' : $layoutUnread }}
+                                </span>
+                            @endif
+                        </a>
+
+                        <a
+                            href="{{ route('profile.edit') }}"
+                            class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-teal-500 to-emerald-500 text-xs font-bold text-white ring-1 ring-white/40 transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+                            aria-label="Buka profil"
+                        >
+                            @if ($layoutAvatar)
+                                <img src="{{ $layoutAvatar }}" alt="" class="h-full w-full object-cover">
+                            @else
+                                {{ $layoutInitials }}
+                            @endif
+                        </a>
+                    </div>
+                </header>
+
+                <!-- Balanced desktop utility bar -->
+                <header class="sticky top-0 z-30 hidden border-b border-slate-200/70 bg-white/80 backdrop-blur-xl lg:block">
+                    <div class="relative mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">FINORA Workspace</p>
+                            <p class="mt-0.5 truncate text-sm font-semibold text-navy-950">{{ $title ?? 'Dashboard' }}</p>
+                        </div>
+
+                        <div class="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-teal-500/40 to-transparent" aria-hidden="true"></div>
+
+                        <div class="ml-auto flex shrink-0 items-center gap-1.5">
+                            <span class="hidden items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 text-xs font-medium text-slate-500 xl:inline-flex">
+                                <x-icon name="calendar" class="h-3.5 w-3.5 text-teal-600" />
+                                {{ now()->locale('id')->translatedFormat('d M Y') }}
                             </span>
-                        @endif
-                    </a>
 
-                    <a
-                        href="{{ route('profile.edit') }}"
-                        class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-navy-900 to-blue-700 text-xs font-bold text-white"
-                        aria-label="Buka profil"
-                    >
-                        @if ($mobileAvatar)
-                            <img src="{{ $mobileAvatar }}" alt="" class="h-full w-full object-cover">
-                        @else
-                            {{ $mobileInitials }}
-                        @endif
-                    </a>
+                            <a
+                                href="{{ route('notifications.index') }}"
+                                class="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-navy-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+                                aria-label="Notifikasi{{ $layoutUnread > 0 ? ' ('.$layoutUnread.' belum dibaca)' : '' }}"
+                            >
+                                <x-icon name="bell" class="h-5 w-5" />
+                                @if ($layoutUnread > 0)
+                                    <span class="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                                        {{ $layoutUnread > 9 ? '9+' : $layoutUnread }}
+                                    </span>
+                                @endif
+                            </a>
+
+                            <span class="mx-1 h-6 w-px bg-slate-200" aria-hidden="true"></span>
+
+                            <a
+                                href="{{ route('profile.edit') }}"
+                                class="group flex items-center gap-2.5 rounded-xl py-1.5 pl-1.5 pr-3 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+                            >
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-teal-500 to-emerald-500 text-[11px] font-bold text-white ring-1 ring-white/40">
+                                    @if ($layoutAvatar)
+                                        <img src="{{ $layoutAvatar }}" alt="" class="h-full w-full object-cover">
+                                    @else
+                                        {{ $layoutInitials }}
+                                    @endif
+                                </span>
+                                <span class="min-w-0 max-w-[10rem]">
+                                    <span class="block truncate text-xs font-semibold text-navy-950 group-hover:text-teal-700">{{ $layoutUser->name }}</span>
+                                    <span class="block truncate text-[11px] text-slate-400">{{ $layoutUser->email }}</span>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
                 </header>
 
                 <main id="main-content" tabindex="-1" class="page-enter page-transition-target mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

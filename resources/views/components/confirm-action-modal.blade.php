@@ -56,7 +56,7 @@
             class="flex h-11 w-11 items-center justify-center rounded-xl ring-1"
             :class="tone === 'success'
                 ? 'bg-emerald-50 text-emerald-600 ring-emerald-100'
-                : (tone === 'navy' ? 'bg-blue-50 text-blue-600 ring-blue-100' : 'bg-rose-50 text-rose-600 ring-rose-100')"
+                : (tone === 'navy' ? 'bg-teal-50 text-teal-600 ring-teal-100' : 'bg-rose-50 text-rose-600 ring-rose-100')"
         >
             <x-icon name="alert-circle" class="h-5 w-5" />
         </div>

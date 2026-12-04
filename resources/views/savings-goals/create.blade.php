@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Tambah Target">
     <x-page-header
         title="Tambah Target Tabungan"
         subtitle="Tentukan tujuan dan nominal yang ingin Anda capai."
@@ -28,7 +28,7 @@
 
         <aside class="space-y-5">
             <div class="card card-body">
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-100">
                     <x-icon name="info" class="h-5 w-5" />
                 </span>
                 <h3 class="mt-4 text-sm font-semibold text-navy-950">Tips menentukan target</h3>
@@ -49,7 +49,7 @@
             </div>
 
             <div class="rounded-2xl border border-slate-200/80 bg-navy-950 p-5 text-white">
-                <div class="flex items-center gap-2 text-blue-300">
+                <div class="flex items-center gap-2 text-teal-300">
                     <x-icon name="shield" class="h-4 w-4" />
                     <p class="text-xs font-semibold uppercase tracking-wider">Privasi terjaga</p>
                 </div>

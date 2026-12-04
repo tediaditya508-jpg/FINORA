@@ -47,23 +47,24 @@
 
         <div>
             <label for="target_amount" class="label">Nominal target <span class="text-rose-500">*</span></label>
-            <div class="relative">
-                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-medium text-slate-400">Rp</span>
-                <input
-                    id="target_amount"
-                    name="target_amount"
-                    type="number"
-                    value="{{ old('target_amount', $goal->target_amount ?? '') }}"
-                    min="1"
-                    max="9999999999999.99"
-                    step="0.01"
-                    inputmode="decimal"
-                    placeholder="5000000"
-                    class="input pl-10 @error('target_amount') input-error @enderror"
-                    required
-                >
+            <div x-data="rupiahField(@js(old('target_amount', $goal->target_amount ?? '')))">
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-medium text-slate-400">Rp</span>
+                    <input
+                        id="target_amount"
+                        type="text"
+                        x-model="display"
+                        @input="onInput($event)"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        placeholder="5.000.000"
+                        class="input pl-10 @error('target_amount') input-error @enderror"
+                        required
+                    >
+                    <input type="hidden" name="target_amount" :value="raw">
+                </div>
+                <p class="mt-1.5 text-xs text-slate-400">Nominal akan diformat otomatis mengikuti Rupiah.</p>
             </div>
-            <p class="mt-1.5 text-xs text-slate-400">Masukkan nominal tanpa titik atau koma pemisah ribuan.</p>
             @error('target_amount')
                 <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
             @enderror
@@ -119,7 +120,7 @@
                 @foreach ($icons as $key => $label)
                     <label
                         class="group flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center transition"
-                        :class="icon === '{{ $key }}' ? 'border-blue-500 bg-blue-50/70 text-blue-700 ring-2 ring-blue-500/10' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50'"
+                        :class="icon === '{{ $key }}' ? 'border-teal-500 bg-teal-50/70 text-teal-700 ring-2 ring-teal-500/10' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50'"
                         title="{{ $label }}"
                     >
                         <input type="radio" name="icon" value="{{ $key }}" x-model="icon" class="sr-only">
@@ -155,7 +156,7 @@
                 name="image"
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
-                class="input file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 @error('image') input-error @enderror"
+                class="input file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-teal-700 @error('image') input-error @enderror"
                 @change="pickImage($event)"
             >
             <p class="mt-1.5 text-xs text-slate-400">JPG, PNG, atau WEBP. Maksimal 2 MB.</p>

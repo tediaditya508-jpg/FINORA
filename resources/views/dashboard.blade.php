@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Dashboard">
     <x-page-header
         title="Dashboard"
         subtitle="Ringkasan kondisi tabungan dan aktivitas terbaru Anda."
@@ -21,13 +21,13 @@
     @endphp
 
     <!-- Greeting -->
-    <section class="animate-pop relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-blue-900 p-6 text-white shadow-card sm:p-8">
-        <div class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-blue-400/20 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-cyan-300/10 blur-3xl"></div>
+    <section class="animate-pop relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900 p-6 text-white shadow-card sm:p-8">
+        <div class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl"></div>
 
         <div class="relative grid gap-7 lg:grid-cols-[1.35fr_1fr] lg:items-center">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.22em] text-blue-300">FINORA PERSONAL SAVINGS</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.22em] text-teal-300">FINORA PERSONAL SAVINGS</p>
                 <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{{ $greeting }}, {{ $user->name }}</h2>
                 <p class="mt-2 text-sm text-slate-300">
                     {{ now()->locale('id')->translatedFormat('l, d F Y') }} &middot; Mari lanjutkan perjalanan finansial Anda hari ini.
@@ -68,22 +68,22 @@
 
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-xs font-medium text-blue-200">Saldo keseluruhan</p>
+                        <p class="text-xs font-medium text-teal-200">Saldo keseluruhan</p>
                         <p class="mt-2 text-3xl font-semibold tracking-tight">
                             <x-count-up :value="$totalSavings" :duration="1100" />
                         </p>
                     </div>
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-cyan-200 ring-1 ring-white/10">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-teal-200 ring-1 ring-white/10">
                         <x-icon name="wallet" class="h-5 w-5" />
                     </span>
                 </div>
 
-                <div class="mt-5 flex items-center justify-between text-xs text-blue-100">
+                <div class="mt-5 flex items-center justify-between text-xs text-teal-100">
                     <span>Progres terhadap total target</span>
                     <span class="font-semibold text-white">{{ number_format($overallProgress, 1, ',', '.') }}%</span>
                 </div>
                 <div class="mt-2 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow="{{ $overallProgress }}" aria-valuemin="0" aria-valuemax="100">
-                    <div class="progress-fill h-full rounded-full bg-gradient-to-r from-cyan-300 to-blue-400" style="width: {{ $overallProgress }}%"></div>
+                    <div class="progress-fill h-full rounded-full bg-gradient-to-r from-teal-300 to-emerald-400" style="width: {{ $overallProgress }}%"></div>
                 </div>
 
                 <p class="mt-3 text-[11px] text-slate-300">
@@ -93,6 +93,201 @@
                     @endif
                 </p>
             </div>
+        </div>
+    </section>
+
+    <!-- Quick actions -->
+    <section class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <a href="{{ route('transactions.create', ['type' => 'deposit']) }}" class="card group card-hover flex items-center gap-3.5 p-4 transition duration-200">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 transition duration-200 group-hover:bg-emerald-500 group-hover:text-white group-hover:shadow-lg group-hover:shadow-emerald-500/30">
+                <x-icon name="deposit" class="h-5 w-5" />
+            </span>
+            <span class="min-w-0">
+                <span class="block text-sm font-semibold text-navy-950">Catat Setoran</span>
+                <span class="mt-0.5 block text-[11px] text-slate-500">Tambah dana baru</span>
+            </span>
+            <x-icon name="chevron-right" class="ml-auto h-4 w-4 shrink-0 text-slate-300 transition duration-200 group-hover:translate-x-0.5 group-hover:text-teal-600" />
+        </a>
+
+        <a href="{{ route('transactions.create', ['type' => 'withdrawal']) }}" class="card group card-hover flex items-center gap-3.5 p-4 transition duration-200">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 transition duration-200 group-hover:bg-amber-500 group-hover:text-white group-hover:shadow-lg group-hover:shadow-amber-500/30">
+                <x-icon name="withdraw" class="h-5 w-5" />
+            </span>
+            <span class="min-w-0">
+                <span class="block text-sm font-semibold text-navy-950">Catat Penarikan</span>
+                <span class="mt-0.5 block text-[11px] text-slate-500">Kontrol saldo aman</span>
+            </span>
+            <x-icon name="chevron-right" class="ml-auto h-4 w-4 shrink-0 text-slate-300 transition duration-200 group-hover:translate-x-0.5 group-hover:text-amber-600" />
+        </a>
+
+        <a href="{{ route('savings-goals.create') }}" class="card group card-hover flex items-center gap-3.5 p-4 transition duration-200">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-100 transition duration-200 group-hover:bg-teal-500 group-hover:text-white group-hover:shadow-lg group-hover:shadow-teal-500/30">
+                <x-icon name="plus" class="h-5 w-5" />
+            </span>
+            <span class="min-w-0">
+                <span class="block text-sm font-semibold text-navy-950">Tambah Target</span>
+                <span class="mt-0.5 block text-[11px] text-slate-500">Rencanakan tujuan</span>
+            </span>
+            <x-icon name="chevron-right" class="ml-auto h-4 w-4 shrink-0 text-slate-300 transition duration-200 group-hover:translate-x-0.5 group-hover:text-teal-600" />
+        </a>
+
+        <a href="{{ route('reports.index') }}" class="card group card-hover flex items-center gap-3.5 p-4 transition duration-200">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-900/5 text-navy-800 ring-1 ring-navy-900/10 transition duration-200 group-hover:bg-navy-900 group-hover:text-white group-hover:shadow-lg group-hover:shadow-navy-900/30">
+                <x-icon name="report" class="h-5 w-5" />
+            </span>
+            <span class="min-w-0">
+                <span class="block text-sm font-semibold text-navy-950">Lihat Laporan</span>
+                <span class="mt-0.5 block text-[11px] text-slate-500">Grafik perkembangan</span>
+            </span>
+            <x-icon name="chevron-right" class="ml-auto h-4 w-4 shrink-0 text-slate-300 transition duration-200 group-hover:translate-x-0.5 group-hover:text-teal-600" />
+        </a>
+    </section>
+
+    <!-- Savings growth + period filter -->
+    <section class="card mt-6 animate-rise stagger-1">
+        <div class="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:px-6">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <h3 class="section-title">Perkembangan Tabungan</h3>
+                    <p class="section-subtitle">Saldo berjalan pada {{ $periodLabel }}.</p>
+                </div>
+
+                <nav class="flex flex-wrap gap-1.5" aria-label="Filter periode dashboard">
+                    @foreach ([
+                        '7d' => '7 hari',
+                        '30d' => '30 hari',
+                        '3m' => '3 bulan',
+                        '1y' => '1 tahun',
+                    ] as $value => $label)
+                        <a
+                            href="{{ route('dashboard', ['period' => $value]) }}"
+                            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition {{ $period === $value ? 'bg-navy-900 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:border-teal-200 hover:bg-teal-50/50 hover:text-teal-700' }}"
+                            @if ($period === $value) aria-current="page" @endif
+                        >
+                            {{ $label }}
+                        </a>
+                    @endforeach
+                </nav>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div class="flex items-center justify-between gap-3 rounded-xl bg-emerald-50/60 px-3.5 py-2.5">
+                    <span class="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                        <x-icon name="deposit" class="h-3.5 w-3.5" />
+                        Masuk
+                    </span>
+                    <span class="text-xs font-semibold text-emerald-700"><x-money :value="$periodDeposits" /></span>
+                </div>
+                <div class="flex items-center justify-between gap-3 rounded-xl bg-amber-50/60 px-3.5 py-2.5">
+                    <span class="flex items-center gap-1.5 text-xs font-medium text-amber-700">
+                        <x-icon name="withdraw" class="h-3.5 w-3.5" />
+                        Keluar
+                    </span>
+                    <span class="text-xs font-semibold text-amber-700"><x-money :value="$periodWithdrawals" /></span>
+                </div>
+                <div class="flex items-center justify-between gap-3 rounded-xl bg-teal-50/60 px-3.5 py-2.5">
+                    <span class="flex items-center gap-1.5 text-xs font-medium text-teal-700">
+                        <x-icon name="transactions" class="h-3.5 w-3.5" />
+                        {{ $periodCount }} transaksi
+                    </span>
+                    <span class="text-xs font-semibold {{ $periodNet >= 0 ? 'text-emerald-700' : 'text-rose-600' }}">
+                        {{ $periodNet >= 0 ? '+' : '−' }}<x-money :value="abs($periodNet)" />
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-5 sm:p-6">
+            @if ($periodCount > 0 || $totalSavings != 0)
+                @php
+                    $chartWidth = 700;
+                    $chartHeight = 220;
+                    $paddingX = 16;
+                    $paddingTop = 18;
+                    $paddingBottom = 26;
+                    $pointCount = count($periodChart);
+                    $range = max(1, (float) $growthMax - (float) $growthMin);
+                    $zeroY = $paddingTop + (($growthMax - 0) / $range) * ($chartHeight - $paddingTop - $paddingBottom);
+                    $zeroY = min($chartHeight - $paddingBottom, max($paddingTop, $zeroY));
+                    $points = [];
+                    $dots = [];
+
+                    foreach ($periodChart as $index => $bucket) {
+                        $x = $pointCount > 1
+                            ? $paddingX + ($index * (($chartWidth - ($paddingX * 2)) / ($pointCount - 1)))
+                            : $chartWidth / 2;
+                        $y = $paddingTop + (($growthMax - (float) $bucket['balance']) / $range) * ($chartHeight - $paddingTop - $paddingBottom);
+                        $points[] = round($x, 1).','.round($y, 1);
+                        $dots[] = ['x' => round($x, 1), 'y' => round($y, 1), 'data' => $bucket];
+
+                        if ($index % ($pointCount > 7 ? (int) ceil($pointCount / 6) : 1) === 0 || $index === $pointCount - 1) {
+                            $dots[array_key_last($dots)]['label'] = true;
+                        }
+                    }
+
+                    $polyline = implode(' ', $points);
+                    $area = $paddingX.','.$zeroY.' '.$polyline.' '.($chartWidth - $paddingX).','.$zeroY;
+                @endphp
+
+                <div class="relative">
+                    <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" class="h-auto w-full" role="img" aria-label="Grafik perkembangan saldo tabungan {{ $periodLabel }}">
+                        <defs>
+                            <linearGradient id="dashboard-growth-area" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#0d9488" stop-opacity="0.22" />
+                                <stop offset="100%" stop-color="#0d9488" stop-opacity="0.01" />
+                            </linearGradient>
+                        </defs>
+
+                        @for ($grid = 0; $grid <= 3; $grid++)
+                            @php $gridY = $paddingTop + (($chartHeight - $paddingTop - $paddingBottom) / 3) * $grid; @endphp
+                            <line x1="{{ $paddingX }}" y1="{{ $gridY }}" x2="{{ $chartWidth - $paddingX }}" y2="{{ $gridY }}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4" />
+                        @endfor
+
+                        <line x1="{{ $paddingX }}" y1="{{ $zeroY }}" x2="{{ $chartWidth - $paddingX }}" y2="{{ $zeroY }}" stroke="#cbd5e1" stroke-width="1" />
+
+                        <polygon points="{{ $area }}" fill="url(#dashboard-growth-area)" />
+                        <polyline
+                            points="{{ $polyline }}"
+                            fill="none"
+                            stroke="#0d9488"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="chart-line"
+                        />
+
+                        @foreach ($dots as $dot)
+                            <circle cx="{{ $dot['x'] }}" cy="{{ $dot['y'] }}" r="4" fill="#ffffff" stroke="#0d9488" stroke-width="2">
+                                <title>{{ $dot['data']['full_label'] }} — Saldo: {{ \App\Support\Currency::format($dot['data']['balance']) }}</title>
+                            </circle>
+
+                            @if (! empty($dot['label']))
+                                <text x="{{ $dot['x'] }}" y="{{ $chartHeight - 6 }}" text-anchor="middle" font-size="10" fill="#94a3b8">
+                                    {{ $dot['data']['label'] }}
+                                </text>
+                            @endif
+                        @endforeach
+                    </svg>
+                </div>
+
+                <p class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
+                    <span>Periode {{ $periodStart->locale('id')->translatedFormat('d M Y') }} – {{ now()->locale('id')->translatedFormat('d M Y') }}</span>
+                    <span>Saldo saat ini <span class="font-semibold text-slate-600"><x-money :value="$totalSavings" /></span></span>
+                </p>
+            @else
+                <x-empty-state
+                    icon="trending-up"
+                    title="Belum ada perkembangan tabungan"
+                    description="Catat setoran pertama Anda untuk mulai melihat grafik saldo berjalan."
+                >
+                    <x-slot name="action">
+                        <a href="{{ route('transactions.create', ['type' => 'deposit']) }}" class="btn btn-primary btn-sm">
+                            <x-icon name="plus" class="h-4 w-4" />
+                            Catat setoran
+                        </a>
+                    </x-slot>
+                </x-empty-state>
+            @endif
         </div>
     </section>
 
@@ -130,7 +325,7 @@
                 label="Target Aktif"
                 :value="$activeGoals.' target'"
                 icon="target"
-                tone="blue"
+                tone="teal"
                 :hint="$completedGoals.' tercapai · '.$cancelledGoals.' dibatalkan'"
                 class="animate-rise stagger-2"
             />
@@ -208,7 +403,7 @@
                 <p class="section-subtitle">Enam bulan terakhir, dihitung langsung dari riwayat transaksi.</p>
             </div>
             <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-blue-600"></span> Uang masuk</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Uang masuk</span>
                 <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Uang keluar</span>
             </div>
         </div>
@@ -225,7 +420,7 @@
                             <div class="flex min-w-[42px] flex-1 flex-col items-center gap-2">
                                 <div class="flex h-44 w-full items-end justify-center gap-1.5" title="{{ $month['full_label'] }}">
                                     <div
-                                        class="chart-bar w-[38%] rounded-t-md bg-gradient-to-t from-blue-700 to-blue-500 transition hover:from-blue-800 hover:to-blue-600"
+                                        class="chart-bar w-[38%] rounded-t-md bg-gradient-to-t from-emerald-600 to-teal-500 transition hover:from-emerald-700 hover:to-teal-600"
                                         style="height: {{ $depositHeight }}%; animation-delay: {{ $loop->index * 50 }}ms"
                                         title="{{ $month['full_label'] }} — Uang masuk: {{ \App\Support\Currency::format($month['deposit']) }}"
                                     ></div>
@@ -235,7 +430,7 @@
                                         title="{{ $month['full_label'] }} — Uang keluar: {{ \App\Support\Currency::format($month['withdrawal']) }}"
                                     ></div>
                                 </div>
-                                <span class="whitespace-nowrap text-[10px] font-medium {{ $loop->last ? 'text-blue-600' : 'text-slate-400' }}">{{ $month['label'] }}</span>
+                                <span class="whitespace-nowrap text-[10px] font-medium {{ $loop->last ? 'text-teal-700' : 'text-slate-400' }}">{{ $month['label'] }}</span>
                             </div>
                         @endforeach
                     </div>
@@ -303,7 +498,7 @@
                     <h3 class="section-title">Target Tabungan Terbaru</h3>
                     <p class="section-subtitle">Pantau kemajuan tujuan finansial Anda.</p>
                 </div>
-                <a href="{{ route('savings-goals.index') }}" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-blue-600 transition hover:text-blue-800">
+                <a href="{{ route('savings-goals.index') }}" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-teal-600 transition hover:text-teal-800">
                     Lihat semua
                     <x-icon name="chevron-right" class="h-4 w-4" />
                 </a>
@@ -313,11 +508,11 @@
                 @forelse ($recentGoals as $goal)
                     <a
                         href="{{ route('savings-goals.show', $goal) }}"
-                        class="group block rounded-xl border border-slate-200/80 p-4 transition duration-150 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/30 hover:shadow-sm {{ $loop->last ? '' : 'mb-3' }}"
+                        class="group block rounded-xl border border-slate-200/80 p-4 transition duration-150 hover:-translate-y-0.5 hover:border-teal-200 hover:bg-teal-50/30 hover:shadow-sm {{ $loop->last ? '' : 'mb-3' }}"
                     >
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                             <div class="flex min-w-0 items-start gap-3">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-teal-50 text-teal-600 ring-1 ring-teal-100">
                                     @if ($goal->image_url)
                                         <img src="{{ $goal->image_url }}" alt="" class="h-full w-full object-cover">
                                     @else
@@ -326,7 +521,7 @@
                                 </span>
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h4 class="truncate text-sm font-semibold text-navy-950 group-hover:text-blue-700">{{ $goal->name }}</h4>
+                                        <h4 class="truncate text-sm font-semibold text-navy-950 group-hover:text-teal-700">{{ $goal->name }}</h4>
                                         <x-status-badge :status="$goal->display_status" />
                                     </div>
                                     <p class="mt-1 text-xs text-slate-500">
@@ -343,7 +538,7 @@
 
                         <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
                             <div
-                                class="progress-fill h-full rounded-full {{ $goal->display_status === 'completed' ? 'bg-emerald-500' : ($goal->display_status === 'overdue' ? 'bg-rose-500' : 'bg-gradient-to-r from-blue-600 to-cyan-500') }}"
+                                class="progress-fill h-full rounded-full {{ $goal->display_status === 'completed' ? 'bg-emerald-500' : ($goal->display_status === 'overdue' ? 'bg-rose-500' : 'bg-gradient-to-r from-teal-600 to-emerald-500') }}"
                                 style="width: {{ $goal->progress_percentage }}%"
                             ></div>
                         </div>
@@ -398,7 +593,7 @@
                     <h3 class="section-title">Transaksi Terbaru</h3>
                     <p class="section-subtitle">5 aktivitas terakhir.</p>
                 </div>
-                <a href="{{ route('transactions.index') }}" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-blue-600 transition hover:text-blue-800">
+                <a href="{{ route('transactions.index') }}" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-teal-600 transition hover:text-teal-800">
                     Semua
                     <x-icon name="chevron-right" class="h-4 w-4" />
                 </a>
@@ -415,7 +610,7 @@
                         </span>
 
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-medium text-navy-950 group-hover:text-blue-700">
+                            <p class="truncate text-sm font-medium text-navy-950 group-hover:text-teal-700">
                                 {{ $transaction->savingsGoal?->name ?? 'Target tidak tersedia' }}
                             </p>
                             <p class="mt-0.5 truncate text-[11px] text-slate-500">
@@ -445,9 +640,9 @@
     </section>
 
     @if ($totalGoals === 0)
-        <section class="mt-5 animate-rise rounded-2xl border border-blue-100 bg-blue-50/60 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <section class="mt-5 animate-rise rounded-2xl border border-teal-100 bg-teal-50/60 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
             <div class="flex items-start gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm ring-1 ring-blue-100">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-teal-600 shadow-sm ring-1 ring-teal-100">
                     <x-icon name="sparkles" class="h-5 w-5" />
                 </span>
                 <div>

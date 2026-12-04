@@ -1,7 +1,11 @@
-<x-guest-layout>
-    <div class="mb-6">
-        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">Pemulihan akun</p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-navy-950">Lupa password?</h1>
+<x-guest-layout title="Lupa Password">
+    <div class="animate-rise">
+        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-500 text-white shadow-lg shadow-teal-500/30">
+            <x-icon name="mail" class="h-5 w-5" />
+        </span>
+
+        <p class="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-teal-600">Pemulihan akun</p>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-navy-950">Lupa password?</h1>
         <p class="mt-2 text-sm leading-relaxed text-slate-500">
             Masukkan alamat email Anda. Kami akan mengirimkan tautan untuk membuat password baru.
         </p>
@@ -9,7 +13,7 @@
 
     <x-auth-session-status class="mb-5" :status="session('status')" />
 
-    <form method="POST" action="{{ route('password.email') }}" class="space-y-5">
+    <form method="POST" action="{{ route('password.email') }}" class="mt-6 space-y-5" x-data="{ submitting: false }" @submit="submitting = true">
         @csrf
 
         <div>
@@ -18,13 +22,10 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <x-primary-button class="w-full">
-            <x-icon name="mail" class="h-4 w-4" />
-            Kirim tautan reset
-        </x-primary-button>
+        <x-submit-button label="Kirim tautan reset" loading="Mengirim..." icon="mail" class="btn btn-primary w-full" />
     </form>
 
     <p class="mt-6 text-center text-sm text-slate-500">
-        <a href="{{ route('login') }}" class="font-semibold text-blue-600 transition hover:text-blue-800">Kembali ke halaman masuk</a>
+        <a href="{{ route('login') }}" class="font-semibold text-teal-600 transition hover:text-teal-800">Kembali ke halaman masuk</a>
     </p>
 </x-guest-layout>
