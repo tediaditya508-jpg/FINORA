@@ -19,6 +19,15 @@ class ApplicationPagesTest extends TestCase
         $this->get(route('register'))->assertOk();
     }
 
+    public function test_readiness_endpoint_reports_healthy_application(): void
+    {
+        $this->get('/health/ready')
+            ->assertOk()
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('checks.app_key', true)
+            ->assertJsonPath('checks.database', true);
+    }
+
     public function test_legacy_urls_redirect_to_savings_pages(): void
     {
         $this->get('/target-tabungan')->assertRedirect('/tabungan');

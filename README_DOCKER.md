@@ -63,9 +63,9 @@ Tunggu kesehatan container:
 docker compose --env-file .env.docker ps
 ```
 
-Container `finora-app` memiliki healthcheck ke `http://127.0.0.1:8000/up`, dan `finora-db` memiliki healthcheck `mysqladmin ping`. Aplikasi baru start setelah database sehat.
+Container `finora-app` memiliki healthcheck ke `http://127.0.0.1:8000/health/ready` (memeriksa APP_KEY, koneksi database, dan tabel session), dan `finora-db` memiliki healthcheck `mysqladmin ping`. Aplikasi baru start setelah database sehat.
 
-Jalankan migrasi pertama kali secara eksplisit (aman, tidak menghapus data):
+Jalankan migrasi pertama kali secara eksplisit (aman, tidak menghapus data). Migrasi juga dijalankan otomatis saat container start melalui `docker/entrypoint.sh`:
 
 ```powershell
 docker compose --env-file .env.docker exec app php artisan migrate --force
@@ -110,3 +110,59 @@ Workflow `.github/workflows/ci.yml` menjalankan validasi Composer, migrasi datab
 Kredensial MySQL pada workflow hanya untuk database pengujian sementara di runner GitHub dan tidak dipakai oleh aplikasi production. Tests Laravel tetap memakai SQLite in-memory sesuai `phpunit.xml`, sehingga tidak menyentuh database MySQL pengguna.
 
 Jika workflow gagal karena dependensi atau konfigurasi proyek, periksa log GitHub Actions dan sesuaikan workflow dengan kebutuhan aplikasi yang sebenarnya.
+
+## Deploy Railway (production)
+
+### Variabel wajib
+
+| Variabel | Nilai yang benar |
+|---|---|
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` |
+| `APP_KEY` | key valid 32 byte, format `base64:...` |
+| `APP_URL` | domain Railway, mis. `https://finora-production-356e570a.up.railway.app` |
+| `DB_CONNECTION` | `mysql` (sesuai database Railway) |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | kredensial database Railway |
+| `SESSION_DRIVER` | `database` |
+| `CACHE_STORE` | `database` |
+
+`APP_KEY` **wajib**. Entrypoint memvalidasi key sebelum aplikasi dijalankan:
+
+- Jika `APP_KEY` kosong atau panjangnya bukan 32 byte, container berhenti dan menulis pesan `FATAL: APP_KEY ...` ke log Railway. Aplikasi tidak akan menyajikan HTTP 500 yang membingungkan.
+- Spasi, newline, atau tanda kutip yang ikut tersalin akan dinormalisasi otomatis tanpa mengubah nilai key.
+- Jangan pernah menaruh `APP_KEY` di repository, Dockerfile, atau laporan.
+
+Generate key baru bila belum punya (jalankan lokal, jangan bagikan hasilnya):
+
+```powershell
+php artisan key:generate --show
+```
+
+Bila database production sudah berisi session terenkripsi dengan key lama, gunakan key lama tersebut. Mengganti key hanya membatalkan session/login, tidak menghapus data tabungan atau transaksi.
+
+### Migrasi otomatis dan logging
+
+- `docker/entrypoint.sh` menjalankan `php artisan migrate --force --no-interaction` saat start (idempotent, tidak menghapus data). Ini memastikan tabel `users`, `password_reset_tokens`, `sessions`, `cache`, `jobs`, dan tabel FINORA tersedia pada database Railway yang baru. Set `RUN_MIGRATIONS=false` untuk menonaktifkan.
+- `LOG_CHANNEL` default di container adalah `stderr`, sehingga exception production terlihat di Railway logs. Nilai `LOG_CHANNEL` eksplisit dari Railway tetap diutamakan.
+- `APP_DEBUG=true` akan memunculkan peringatan di log. Gunakan `false` di production.
+
+### Health check
+
+- `GET /up` — liveness sederhana (tanpa session/database).
+- `GET /health/ready` — readiness; mengembalikan `200` dengan `{"status":"ok","checks":{...}}` hanya jika APP_KEY valid, database terhubung, dan tabel session ada. Jika tidak, `503` dengan `"status":"degraded"`. Endpoint ini tidak memakai middleware web sehingga tetap bisa diakses saat session bermasalah.
+
+Healthcheck Docker memakai `/health/ready`. Di Railway, gunakan endpoint yang sama bila healthcheck dikonfigurasi manual.
+
+### Verifikasi setelah deploy
+
+```powershell
+$base = 'https://finora-production-356e570a.up.railway.app'
+curl.exe -s "$base/health/ready"
+curl.exe -s -o NUL -w "login:%{http_code}`n" "$base/login"
+curl.exe -s -o NUL -w "register:%{http_code}`n" "$base/register"
+curl.exe -s -o NUL -w "home:%{http_code}`n" "$base/"
+```
+
+Hasil yang benar: `/health/ready` → `200` dan `"status":"ok"`; `/login`, `/register`, dan `/` → `200`.
+
+Jangan menjalankan `migrate:fresh`, `db:wipe`, atau perintah yang menghapus database/data pengguna.
