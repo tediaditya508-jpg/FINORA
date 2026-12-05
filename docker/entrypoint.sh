@@ -71,6 +71,12 @@ if [ ! -L public/storage ]; then
     chown -h www-data:www-data public/storage || true
 fi
 
+# Railway injects environment variables at runtime. Remove configuration and
+# route caches that may have been compiled into an older image so the app never
+# serves a stale APP_URL or stale proxy settings. This only removes cache files.
+gosu www-data php artisan config:clear || true
+gosu www-data php artisan route:clear || true
+
 # Run pending migrations (idempotent and never destructive). This guarantees
 # users, password_reset_tokens, sessions, cache, jobs, and FINORA tables exist
 # on a brand-new Railway database. Set RUN_MIGRATIONS=false to skip.

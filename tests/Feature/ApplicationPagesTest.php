@@ -28,6 +28,27 @@ class ApplicationPagesTest extends TestCase
             ->assertJsonPath('checks.database', true);
     }
 
+    public function test_vite_assets_use_https_behind_railway_proxy(): void
+    {
+        $response = $this->withHeaders([
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-Host' => 'finora-production-7c521994.up.railway.app',
+        ])->get('/');
+
+        $response->assertOk();
+
+        $html = $response->getContent();
+
+        $this->assertStringNotContainsString(
+            'http://finora-production-7c521994.up.railway.app/build/assets/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '#https://finora-production-7c521994\.up\.railway\.app/build/assets/#',
+            $html
+        );
+    }
+
     public function test_legacy_urls_redirect_to_savings_pages(): void
     {
         $this->get('/target-tabungan')->assertRedirect('/tabungan');

@@ -120,7 +120,7 @@ Jika workflow gagal karena dependensi atau konfigurasi proyek, periksa log GitHu
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
 | `APP_KEY` | key valid 32 byte, format `base64:...` |
-| `APP_URL` | domain Railway, mis. `https://finora-production-356e570a.up.railway.app` |
+| `APP_URL` | domain Railway, mis. `https://finora-production-7c521994.up.railway.app` |
 | `DB_CONNECTION` | `mysql` (sesuai database Railway) |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | kredensial database Railway |
 | `SESSION_DRIVER` | `database` |
@@ -146,6 +146,27 @@ Bila database production sudah berisi session terenkripsi dengan key lama, gunak
 - `LOG_CHANNEL` default di container adalah `stderr`, sehingga exception production terlihat di Railway logs. Nilai `LOG_CHANNEL` eksplisit dari Railway tetap diutamakan.
 - `APP_DEBUG=true` akan memunculkan peringatan di log. Gunakan `false` di production.
 
+### HTTPS di balik reverse proxy (Railway)
+
+Railway menerminasi TLS di edge-nya dan meneruskan request HTTP biasa ke container. Karena itu `bootstrap/app.php` mengonfigurasi `trustProxies` untuk header `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Port`, dan `X-Forwarded-Proto`. Tanpa ini Laravel mengira request adalah HTTP, sehingga `asset()` dan `@vite` menghasilkan URL `http://` yang diblokir browser sebagai mixed content.
+
+`app/Providers/AppServiceProvider.php` juga memaksa skema HTTPS hanya saat `APP_ENV=production`, sebagai jaring pengaman untuk URL yang dibuat tanpa request (console/queue). Lingkungan lokal dan pengujian tetap memakai HTTP.
+
+Jangan menambahkan `ASSET_URL` atau menulis nama file ber-hash secara manual. URL asset tetap dibaca dari `public/build/manifest.json` hasil `npm run build`.
+
+Hasil yang benar di HTML production:
+
+```text
+https://finora-production-7c521994.up.railway.app/build/assets/....css
+https://finora-production-7c521994.up.railway.app/build/assets/....js
+```
+
+### Cache konfigurasi saat deployment
+
+Jangan menjalankan `php artisan config:cache` saat build Docker: nilai environment Railway baru tersedia saat container start, sehingga cache dari build akan membekukan `APP_URL` yang salah.
+
+`docker/entrypoint.sh` menjalankan `php artisan config:clear` dan `php artisan route:clear` sebelum migrasi. Ini hanya menghapus file cache di `bootstrap/cache`, bukan data pengguna, dan memastikan container selalu membaca environment runtime Railway yang terbaru.
+
 ### Health check
 
 - `GET /up` — liveness sederhana (tanpa session/database).
@@ -156,11 +177,13 @@ Healthcheck Docker memakai `/health/ready`. Di Railway, gunakan endpoint yang sa
 ### Verifikasi setelah deploy
 
 ```powershell
-$base = 'https://finora-production-356e570a.up.railway.app'
+$base = 'https://finora-production-7c521994.up.railway.app'
 curl.exe -s "$base/health/ready"
 curl.exe -s -o NUL -w "login:%{http_code}`n" "$base/login"
 curl.exe -s -o NUL -w "register:%{http_code}`n" "$base/register"
 curl.exe -s -o NUL -w "home:%{http_code}`n" "$base/"
+$html = curl.exe -s "$base/"
+if ($html -match 'http://[^"]+/build/assets/') { Write-Host 'FAIL: asset masih HTTP' } else { Write-Host 'OK: asset HTTPS' }
 ```
 
 Hasil yang benar: `/health/ready` → `200` dan `"status":"ok"`; `/login`, `/register`, dan `/` → `200`.
